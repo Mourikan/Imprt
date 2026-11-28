@@ -803,10 +803,36 @@ var INVENTORY = [
   { id: "solvente", name: "Solvente / limpiador de pantallas", unit: "litros", lot: 8, unitCost: 65, prov: "Pochteca", cat: "Consumibles", rack: 5 },
   { id: "silicon", name: "Barras de silic\xF3n / adhesivo Hot-Melt", unit: "kg", lot: 10, unitCost: 48, prov: "Distribuidor de adhesivos", cat: "Consumibles", rack: 5 },
   { id: "celofan", name: "Bolsas de celof\xE1n para entrega", unit: "pzas", lot: 500, unitCost: 0.6, prov: "Empaques (La Merced)", cat: "Consumibles", rack: 5 },
-  { id: "sobres_entrega", name: "Sobres manila para entrega", unit: "pzas", lot: 200, unitCost: 1.5, prov: "Papeler\xEDa Lumen", cat: "Consumibles", rack: 5 },
-  { id: "etiquetas", name: "Etiquetas y ligas de env\xEDo", unit: "pzas", lot: 500, unitCost: 0.4, prov: "Papeler\xEDa Lumen", cat: "Consumibles", rack: 5 }
+  { id: "sobres_entrega", name: "Sobres manila (entrega y oficina)", unit: "pzas", lot: 200, unitCost: 1.5, prov: "Papeler\xEDa Lumen", cat: "Consumibles", rack: 5 },
+  { id: "etiquetas", name: "Etiquetas y ligas de env\xEDo", unit: "pzas", lot: 500, unitCost: 0.4, prov: "Papeler\xEDa Lumen", cat: "Consumibles", rack: 5 },
+  // v33: gastos operativos de bodega. Se consumen solos con el trabajo (oficina, preprensa, máquinas y empaque de pedidos)
+  // y se resurten al llegar al 20% con la misma regla que todo lo demás (precio de mayoreo CDMX).
+  { id: "cartulinas", name: "Cartulinas de colores", unit: "pliegos", lot: 500, unitCost: 3.2, prov: "Papeler\xEDa mayorista (Centro)", cat: "Papeler\xEDa de oficina", rack: 4, oper: true },
+  { id: "cascaron", name: "Papel cascar\xF3n", unit: "hojas", lot: 100, unitCost: 16, prov: "Papeler\xEDa mayorista (Centro)", cat: "Papeler\xEDa de oficina", rack: 4, oper: true },
+  { id: "crepe", name: "Papel crep\xE9 / papel china", unit: "pliegos", lot: 600, unitCost: 1.8, prov: "Papeler\xEDa mayorista (Centro)", cat: "Papeler\xEDa de oficina", rack: 4, oper: true },
+  { id: "libretas", name: "Libretas profesionales", unit: "pzas", lot: 60, unitCost: 26, prov: "Papeler\xEDa Lumen", cat: "Papeler\xEDa de oficina", rack: 4, oper: true },
+  { id: "carpetas", name: "Carpetas de argollas", unit: "pzas", lot: 80, unitCost: 42, prov: "Papeler\xEDa Lumen", cat: "Papeler\xEDa de oficina", rack: 4, oper: true },
+  { id: "boligrafos", name: "Bol\xEDgrafos de oficina", unit: "pzas", lot: 144, unitCost: 4.5, prov: "Papeler\xEDa Lumen", cat: "Papeler\xEDa de oficina", rack: 4, oper: true },
+  { id: "marcadores", name: "Marcadores permanentes", unit: "pzas", lot: 72, unitCost: 15, prov: "Papeler\xEDa Lumen", cat: "Papeler\xEDa de oficina", rack: 4, oper: true },
+  { id: "pegamento", name: "Pegamento blanco y l\xE1piz adhesivo", unit: "pzas", lot: 48, unitCost: 19, prov: "Papeler\xEDa Lumen", cat: "Papeler\xEDa de oficina", rack: 4, oper: true },
+  { id: "postits", name: "Notas adhesivas (Post-its)", unit: "blocks", lot: 120, unitCost: 13, prov: "Papeler\xEDa Lumen", cat: "Papeler\xEDa de oficina", rack: 4, oper: true },
+  { id: "clips", name: "Clips (caja de 100)", unit: "cajas", lot: 50, unitCost: 11, prov: "Papeler\xEDa Lumen", cat: "Papeler\xEDa de oficina", rack: 4, oper: true },
+  { id: "rollo_termico", name: "Rollos t\xE9rmicos para terminal", unit: "rollos", lot: 50, unitCost: 11, prov: "Distribuidor de consumibles POS", cat: "Embalaje y operaci\xF3n", rack: 5, oper: true },
+  { id: "burbuja", name: "Pl\xE1stico burbuja", unit: "m", lot: 250, unitCost: 7.5, prov: "Empaques (La Merced)", cat: "Embalaje y operaci\xF3n", rack: 5, oper: true },
+  { id: "cinta_canela", name: "Cinta canela para empaque", unit: "rollos", lot: 72, unitCost: 21, prov: "Empaques (La Merced)", cat: "Embalaje y operaci\xF3n", rack: 5, oper: true },
+  { id: "cajas_carton", name: "Cajas de cart\xF3n corrugado", unit: "pzas", lot: 150, unitCost: 26, prov: "Cartonera (Iztapalapa)", cat: "Embalaje y operaci\xF3n", rack: 5, oper: true },
+  { id: "etiq_paq", name: "Etiquetas de paqueter\xEDa", unit: "pzas", lot: 500, unitCost: 1.6, prov: "Distribuidor de consumibles POS", cat: "Embalaje y operaci\xF3n", rack: 5, oper: true },
+  { id: "navajas", name: "Navajas de tungsteno para plotter", unit: "pzas", lot: 10, unitCost: 210, prov: "Refacciones de plotter (Roland/Graphtec)", cat: "Insumos t\xE9cnicos", rack: 3, oper: true },
+  { id: "cuchillas", name: "Cuchillas para guillotina", unit: "pzas", lot: 2, unitCost: 2600, prov: "Afiladur\xEDa industrial (Vallejo)", cat: "Insumos t\xE9cnicos", rack: 3, oper: true },
+  { id: "emulsion", name: "Emulsi\xF3n fotogr\xE1fica para serigraf\xEDa", unit: "litros", lot: 4, unitCost: 560, prov: "Pochteca / Serigraf\xEDa (Centro)", cat: "Insumos t\xE9cnicos", rack: 3, oper: true },
+  { id: "mallas", name: "Mallas para serigraf\xEDa (con bastidor)", unit: "pzas", lot: 12, unitCost: 280, prov: "Serigraf\xEDa (Centro)", cat: "Insumos t\xE9cnicos", rack: 3, oper: true },
+  { id: "ojillos", name: "Ojillos de aluminio para lonas", unit: "pzas", lot: 2e3, unitCost: 0.55, prov: "Distribuidora de lona (Centro)", cat: "Insumos t\xE9cnicos", rack: 3, oper: true },
+  { id: "papel_sublim", name: "Papel de sublimaci\xF3n", unit: "hojas", lot: 500, unitCost: 3.2, prov: "Distribuidor de sublimaci\xF3n", cat: "Insumos t\xE9cnicos", rack: 3, oper: true },
+  { id: "limpiador", name: "L\xEDquido limpiador de cabezales", unit: "litros", lot: 6, unitCost: 380, prov: "Distribuidor de tintas", cat: "Insumos t\xE9cnicos", rack: 3, oper: true },
+  { id: "lamparas_uv", name: "L\xE1mparas UV de curado", unit: "pzas", lot: 2, unitCost: 3900, prov: "Refacciones UV (importadora)", cat: "Insumos t\xE9cnicos", rack: 3, oper: true }
 ];
 for (const i of INVENTORY) i.min = Math.round(i.lot * (i.unit === "%" ? 0.12 : 0.15) * 100) / 100;
+for (const i of INVENTORY) if (i.oper) i.min = Math.round(i.lot * 0.2 * 100) / 100;
 var INV = Object.fromEntries(INVENTORY.map((i) => [i.id, i]));
 var TIMO_FETCH = ["bond", "couche", "opalina", "cartulina", "adhesivo", "lona", "vinil", "rigidos", "playeras", "sudaderas", "totes", "fundas", "acrilico", "kraft", "plumas", "folders", "sobres", "engargolado", "micas", "cintas"];
 var BANDS = [
@@ -2098,8 +2124,109 @@ function take(s, id, qty, rng) {
   const t = Math.min(have, qty);
   s.inv[id] = Math.max(0, Math.round((have - t) * 1e3) / 1e3);
   if (t > 0) usoMaterial(s, id, t);
-  if (bajoUmbral(s, id)) requestRestock(s, id, rng);
+  if (bajoUmbral(s, id)) requestRestock(s, id, INV[id] && INV[id].oper || !rng ? rOp(s, id) : rng);
   return t;
+}
+var rOp = (s, id = "") => makeRng(hash32((s.seed ^ 958003) >>> 0, s.minute * 41 + id.length * 7 + (id.charCodeAt(0) || 0) >>> 0));
+var OPER_F = 1.35;
+var opTake = (s, id, q) => {
+  if (q > 0 && INV[id]) take(s, id, r3(q * OPER_F), null);
+};
+function volJob(job) {
+  const v = { hojas: 0, textil: 0, piezas: 0, tazas: 0, m2: 0, lona: 0 };
+  for (const st of job.steps) for (const [id, q] of Object.entries(st.mat || {})) {
+    if (id === "bond" || id === "couche" || id === "opalina" || id === "cartulina" || id === "adhesivo") v.hojas += q;
+    else if (id === "playeras" || id === "sudaderas" || id === "totes") v.textil += q;
+    else if (id === "tazas") {
+      v.tazas += q;
+      v.piezas += q;
+    } else if (id === "fundas" || id === "acrilico" || id === "rigidos" || id === "estructuras" || id === "kraft") v.piezas += q;
+    else if (id === "lona") {
+      v.lona += q;
+      v.m2 += q;
+    } else if (id === "vinil") v.m2 += q;
+  }
+  return v;
+}
+function consumoTecnico(s, job, st) {
+  const sv = volJob({ steps: [st] });
+  const jv = volJob(job);
+  const h = st.min / 60;
+  switch (st.m) {
+    case "m1":
+      opTake(s, "limpiador", 0.04 + sv.hojas / 25e3);
+      opTake(s, "boligrafos", 0.2);
+      break;
+    // lavado de rodillos y mantillas
+    case "m2":
+      opTake(s, "limpiador", 0.02 + sv.hojas / 4e4);
+      break;
+    case "m4":
+      opTake(s, "ojillos", Math.round(sv.lona * 4));
+      opTake(s, "navajas", 0.04 + sv.m2 / 25);
+      opTake(s, "limpiador", 0.01 + sv.m2 * 4e-3);
+      break;
+    case "m5":
+      opTake(s, "papel_sublim", Math.ceil(sv.tazas * 1.05));
+      opTake(s, "lamparas_uv", h / 220);
+      opTake(s, "limpiador", 0.015);
+      break;
+    case "m6": {
+      const pz = sv.textil || jv.textil || job.qty || 0;
+      opTake(s, "emulsion", 0.06 + pz * 8e-4);
+      opTake(s, "mallas", 0.25 + pz / 140);
+      opTake(s, "marcadores", 0.1);
+      break;
+    }
+    case "m7":
+      opTake(s, "cuchillas", h / 120);
+      break;
+    // afilado/reposición cada ~120 h de corte
+    case "m8":
+      opTake(s, "navajas", 0.03);
+      break;
+    case "dz":
+      opTake(s, "postits", 1);
+      opTake(s, "clips", 0.2);
+      opTake(s, "libretas", 0.04);
+      opTake(s, "boligrafos", 0.1);
+      if (jv.hojas >= 500) opTake(s, "cascaron", 0.3);
+      break;
+    // dummy / prueba de armado en cascarón
+    default:
+      break;
+  }
+}
+function empaqueTrabajo(s, job) {
+  const v = volJob(job);
+  const cajas = Math.max(1, Math.ceil(v.hojas / 500 + v.textil / 35 + v.piezas / 20 + v.m2 / 15));
+  opTake(s, "cajas_carton", cajas);
+  opTake(s, "burbuja", cajas * 1.5 + v.piezas * 0.5 + v.m2 * 0.3);
+  opTake(s, "cinta_canela", cajas * 0.18);
+  opTake(s, "etiq_paq", cajas);
+  opTake(s, "marcadores", cajas * 0.04);
+  if (v.textil) opTake(s, "crepe", Math.ceil(v.textil / 8));
+  const o = job.order && s.orders[job.order];
+  if (o && o.kind !== "banda") {
+    opTake(s, "carpetas", v.hojas >= 300 ? 1 : 0);
+    opTake(s, "sobres_entrega", 1);
+  }
+}
+function consumoOficina(s) {
+  withRubro("general", () => {
+    opTake(s, "boligrafos", 1.5);
+    opTake(s, "postits", 2);
+    opTake(s, "clips", 0.4);
+    opTake(s, "libretas", 0.15);
+    opTake(s, "marcadores", 0.5);
+    opTake(s, "pegamento", 0.35);
+    opTake(s, "cartulinas", 6);
+    opTake(s, "cascaron", 0.6);
+    opTake(s, "crepe", 4);
+    opTake(s, "carpetas", 0.1);
+    opTake(s, "rollo_termico", 0.15);
+    opTake(s, "cinta_canela", 0.1);
+  });
 }
 function usoMaterial(s, id, q) {
   const cost = q * INV[id].unitCost;
@@ -2602,6 +2729,7 @@ function completeStep(s, job, rng) {
   ORDEN = job.order || null;
   const cons = CONSUMO[st.m];
   if (cons) for (const [id, q] of Object.entries(cons)) take(s, id, q, rng);
+  consumoTecnico(s, job, st);
   const matIds = Object.keys(st.mat);
   if (matIds.length && rng.chance(0.3)) {
     const frac = rng.range(0.03, 0.08);
@@ -2632,6 +2760,7 @@ function completeStep(s, job, rng) {
   if (job.si >= job.steps.length) finishJob(s, job, rng);
 }
 function finishJob(s, job, rng) {
+  if (job.order || job.kind === "periodico") withRubro(jobRubro(s, job), () => empaqueTrabajo(s, job), job.order || null);
   s.jobs = s.jobs.filter((j) => j !== job);
   s.counters.trabajos++;
   s.done.unshift({ id: job.id, client: job.client, product: job.product, qty: job.qty, at: s.minute });
@@ -2816,6 +2945,7 @@ function startDay(s, t, rng) {
   }
   if (!Object.keys(d.plan).some((id) => LLAVES.includes(id))) d.unlocked = true;
   if (t.day >= 4 && t.day < 10 && s.flags.perMonth !== t.monthKey && t.dow !== 0) createPeriodico(s, t);
+  if (kind !== "closed") consumoOficina(s);
 }
 function arriveGroup(s, ids, t, rng) {
   const d = s.day;
@@ -3232,7 +3362,7 @@ function tick(s, fx2) {
   calendar(s, t, rng);
   processRestock(s);
   if (mod % 60 === 0) {
-    for (const it of INVENTORY) if (!s.restock[it.id] && bajoUmbral(s, it.id)) requestRestock(s, it.id, rng);
+    for (const it of INVENTORY) if (!s.restock[it.id] && bajoUmbral(s, it.id)) requestRestock(s, it.id, it.oper ? rOp(s, it.id) : rng);
   }
   if (d.kind === "normal" && (mod === APERTURA || !d.carga && mod > APERTURA && mod < CIERRA)) evalCarga(s);
   if (bizOpen(s)) {
@@ -3563,6 +3693,7 @@ function customers(s, t, rng, lunch, fx2) {
       newJob(s, { client: who, product: `lona de ${m2} m\xB2`, qty: m2, due: s.minute + 1440, steps: [{ m: "m4", min: 10 + m2 * 5, need: { lona: m2, eco: m2 * 0.35 } }] });
     }
   }
+  if (total > 0) opTake(s, "rollo_termico", 6e-3);
   RUBRO = "general";
   total = money(total * cfg(s).mostrador);
   s.counters.clientes++;
@@ -6197,7 +6328,13 @@ function publish(force = false, fullLog = false) {
   }
   put("caja", S.cash);
   put("multiplicador", S.clock.real ? 1 : S.clock.rate);
-  put("inventario", S.inv);
+  {
+    const prev = pub.inv || (pub.inv = {});
+    for (const [k, v] of Object.entries(S.inv)) if (prev[k] !== v) {
+      prev[k] = v;
+      patch["inventario/" + k] = v;
+    }
+  }
   put("empleados", { emps: S.emps, bath: S.bath, xbox: S.xbox, cots: S.cots });
   put("maquinas", { machines: S.machines, jobs: S.jobs, orders: S.orders, entregados: S.entregados || [], lab: S.lab });
   put("dia", S.day);
@@ -6654,7 +6791,7 @@ function dueTxt(m) {
 function invHTML() {
   const tot = INVENTORY.reduce((a, i) => a + Math.min(1, (S.inv[i.id] || 0) / i.lot), 0) / INVENTORY.length;
   const pend = Object.keys(S.restock).length;
-  let h = `<div class="text-xs text-slate-400 mb-1">Bodega al ${Math.round(tot * 100)}% \xB7 ${pend} pedido(s) de resurtido en camino. Se resurte solo al bajar del m\xEDnimo.</div>`;
+  let h = `<div class="text-xs text-slate-400 mb-1">Bodega al ${Math.round(tot * 100)}% \xB7 ${pend} pedido(s) de resurtido en camino. Se resurte solo al llegar al 20%.</div>`;
   let cat = "";
   for (const i of INVENTORY) {
     if (i.cat !== cat) {
@@ -6666,9 +6803,9 @@ function invHTML() {
     const low = q <= i.min;
     const col = low ? "#ef4444" : pct < 30 ? "#f59e0b" : "#22c55e";
     const r2 = S.restock[i.id];
-    h += `<div class="py-1.5"><div class="flex text-xs"><span class="flex-1">${i.name}</span><span class="font-mono">${i.unit === "%" ? q.toFixed(1) + "%" : fmtNum(Math.floor(q)) + " " + i.unit}</span></div>
+    h += `<div class="py-1.5"><div class="flex text-xs"><span class="flex-1">${i.name}</span><span class="font-mono">${i.unit === "%" ? q.toFixed(1) + "%" : (i.lot <= 20 ? fmtNum(Math.floor(q * 10) / 10, 1) : fmtNum(Math.floor(q))) + " " + i.unit}</span></div>
       <div class="bar mt-1 relative"><i style="width:${pct}%;background:${col}"></i></div>
-      <div class="text-[10px] text-slate-500 mt-0.5">${low && !r2 ? '<span class="text-rose-300">\u26A0 bajo el m\xEDnimo \xB7 </span>' : ""}M\xEDnimo: ${i.unit === "%" ? i.min + "%" : fmtNum(i.min) + " " + i.unit} \xB7 Lote: ${fmtNum(i.lot)} ${i.unit} \xB7 ${fmtMXN(money(i.lot * i.unitCost))} \xB7 ${i.prov}${r2 ? ` \xB7 <span class="text-sky-300">\u{1F69A} en camino (${r2.by === "timo" ? "Timo" : "proveedor"}, llega ${dueTxt(r2.eta)})</span>` : ""}</div></div>`;
+      <div class="text-[10px] text-slate-500 mt-0.5">${low && !r2 ? '<span class="text-rose-300">\u26A0 bajo el m\xEDnimo \xB7 </span>' : ""}M\xEDnimo: ${i.unit === "%" ? i.min + "%" : fmtNum(i.min, i.lot <= 20 ? 1 : 0) + " " + i.unit} \xB7 Lote: ${fmtNum(i.lot)} ${i.unit} \xB7 ${fmtMXN(money(i.lot * i.unitCost))} \xB7 ${i.prov}${r2 ? ` \xB7 <span class="text-sky-300">\u{1F69A} en camino (${r2.by === "timo" ? "Timo" : "proveedor"}, llega ${dueTxt(r2.eta)})</span>` : ""}</div></div>`;
   }
   return h;
 }
