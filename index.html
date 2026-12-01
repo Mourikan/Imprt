@@ -996,7 +996,10 @@ var EGR_CATS = {
   insumos: "Compras de bodega",
   luz: "Luz CFE",
   internet: "Internet y telefon\xEDa",
-  licencias: "Licencias y membres\xEDas",
+  licencias: "Software de dise\xF1o y RIP (licencias)",
+  seguro: "Seguro del local",
+  manttoTec: "Mantenimiento t\xE9cnico mensual",
+  residuos: "Recolecci\xF3n de residuos industriales",
   servicios: "Agua y otros servicios",
   marketing: "Anuncios en redes",
   envios: "Env\xEDos y paqueter\xEDa",
@@ -1815,7 +1818,7 @@ function createState({ genesisMs: genesisMs2, seed }) {
     acct: {},
     totals: { ing: {}, egr: {}, merma: 0, cogs: {} },
     machUse: {},
-    flags: { perMonth: null, perPaid: null, satMonth: null, swMonth: null, cfeMonth: null, aguaMonth: null, gasWeek: null, cocinaWeek: null },
+    flags: { perMonth: null, perPaid: null, satMonth: null, swMonth: null, seguroMonth: null, manttoTecMonth: null, residuosMonth: null, cfeMonth: null, aguaMonth: null, gasWeek: null, cocinaWeek: null },
     ivaFavor: 0,
     counters: { protesis: 0, clientes: 0, pedidosBanda: 0, pedidosComerciales: 0, trabajos: 0, adminSeq: 0, retas: 0, banos: 0 },
     nextId: 1,
@@ -3329,8 +3332,9 @@ function calendar(s, t, rng) {
   const f = s.flags;
   if (t.day === 1 && mod === 10 * 60 && f.swMonth !== t.monthKey) {
     f.swMonth = t.monthKey;
-    expense(s, "licencias", cfg(s).licencias, "Licencias y membres\xEDas", { iva: true, ded: true });
+    expense(s, "licencias", rFijo(s, 1).money(2800, 4500), "Suscripciones de software - Licencias de dise\xF1o y RIP de impresi\xF3n", { iva: true, ded: true });
   }
+  gastosFijos(s, t);
   if (t.day === 5 && mod === 10 * 60 && f.cfeMonth !== t.monthKey) {
     f.cfeMonth = t.monthKey;
     const prev = cdmx(cdmxToMs(t.y, t.mo, 0, 12)).monthKey;
@@ -3375,6 +3379,30 @@ function calendar(s, t, rng) {
     sat(s, t);
   }
   if ((t.day === 15 || t.day === t.lastDay) && mod === 18 * 60) payroll(s);
+}
+var rFijo = (s, k2) => makeRng(hash32((s.seed ^ 6233101) >>> 0, s.minute * 7 + k2 >>> 0));
+var diaHabil = (t, d) => t.day === d && t.dow !== 0 || t.day === d + 1 && t.dow === 1;
+var MANTTO_TEC = [["m1", "Prensa Offset 4 colores"], ["m4", "Plotter ecosolvente y de corte"], ["m7", "Guillotina industrial"]];
+function gastosFijos(s, t) {
+  const mod = t.mod;
+  const f = s.flags;
+  const mk = t.monthKey;
+  if (diaHabil(t, 3) && mod === 10 * 60 + 30 && f.seguroMonth !== mk) {
+    f.seguroMonth = mk;
+    expense(s, "seguro", rFijo(s, 2).money(1500, 3e3), "Seguro del local - Prima mensual contra incendio y da\xF1os", { iva: true, ded: true });
+  }
+  if (diaHabil(t, 12) && mod === 8 * 60 && f.manttoTecMonth !== mk) {
+    f.manttoTecMonth = mk;
+    const r2 = rFijo(s, 3);
+    const [id, nom] = r2.pick(MANTTO_TEC);
+    const m = s.machines[id];
+    if (m) m.maintUntil = Math.max(m.maintUntil || 0, s.minute + 90);
+    expense(s, "manttoTec", r2.money(3e3, 7500), `Mantenimiento t\xE9cnico obligatorio - Servicio a ${nom}`, { iva: true, ded: true });
+  }
+  if (diaHabil(t, 22) && mod === 9 * 60 + 15 && f.residuosMonth !== mk) {
+    f.residuosMonth = mk;
+    expense(s, "residuos", rFijo(s, 4).money(1e3, 2500), "Recolecci\xF3n de residuos industriales - Estopas con solvente y desperdicio pesado", { iva: true, ded: true });
+  }
 }
 function payroll(s) {
   const staff = EMPLOYEES.filter((e) => e.payroll);
@@ -3846,7 +3874,10 @@ var CAT_TXT = [
   [/^Luz CFE/, "luz"],
   [/^Internet/, "internet"],
   [/^Agua/, "servicios"],
-  [/^Licencias/, "licencias"],
+  [/^(Licencias|Suscripciones de software)/, "licencias"],
+  [/^Seguro del local/, "seguro"],
+  [/^Mantenimiento técnico/, "manttoTec"],
+  [/^Recolección de residuos/, "residuos"],
   [/Anuncios en redes/, "marketing"],
   [/^Insumos de cocina/, "cocina"],
   [/^Cena de la velada/, "cenas"],
@@ -3857,7 +3888,7 @@ var CAT_TXT = [
   [/COFEPRIS/, "cofepris"],
   [/^Bono del Host/, "bonos"]
 ];
-var IVA_EGR = /* @__PURE__ */ new Set(["insumos", "mantto", "luz", "internet", "servicios", "gasolina", "marketing", "licencias", "envios"]);
+var IVA_EGR = /* @__PURE__ */ new Set(["insumos", "mantto", "luz", "internet", "servicios", "gasolina", "marketing", "licencias", "envios", "seguro", "manttoTec", "residuos"]);
 var DED_EGR = /* @__PURE__ */ new Set([...IVA_EGR, "nomina", "extras", "bonos"]);
 function logCat(e) {
   if (!e || typeof e.amt !== "number" || e.k === "sys") return null;
@@ -6642,10 +6673,11 @@ var ING_LBL = { mostrador: "Ventas de Mostrador", bandas: "Pedidos de Bandas (in
 var GASTO_BLOQ = [
   ["N\xF3mina quincenal", ["nomina", "extras"]],
   ["Comida de Julia (viernes)", ["comida", "cenas"]],
-  ["Servicios y Ads", ["luz", "internet", "licencias", "marketing", "envios", "servicios", "gasolina"]],
+  ["Servicios y Ads", ["luz", "internet", "marketing", "envios", "servicios", "gasolina"]],
   ["Impuestos y tr\xE1mites (SAT, IMSS, COFEPRIS)", ["sat", "cofepris"]],
   ["Resurtido de bodega al 20% (compras de insumos)", ["insumos"]],
   ["Gastos hormiga", ["hormiga"]],
+  ["Gastos fijos y mantenimiento t\xE9cnico (software, seguro, residuos)", ["licencias", "manttoTec", "seguro", "residuos"]],
   ["Mantenimiento, cocina, bonos y ajustes del Host", ["mantto", "cocina", "bonos", "admin", "ajuste"]]
 ];
 var sgn = (v) => `${v < 0 ? "\u2212" : ""}${fmtMXN(Math.abs(v))}`;
@@ -6698,7 +6730,7 @@ function finContentHTML() {
   const t = cdmx(S.minute * MIN);
   const nextPay = t.day < 15 || t.day === 15 && t.mod < 18 * 60 ? `15/${t.mo}` : t.day < t.lastDay || t.mod < 18 * 60 ? `${t.lastDay}/${t.mo}` : `15/${t.mo % 12 + 1}`;
   h += `<div class="fl-sub">Pr\xF3ximos compromisos</div><div class="fl-line fl-g"><span class="fl-c">N\xF3mina ${nextPay}<small>${staff.length} personas \xD7 ${fmtMXN(C.sueldo)} (sueldo base; los bonos se pagan aparte)</small></span><span class="fl-v"><b>${fmtMXN(staff.length * C.sueldo)}</b></span></div>
-    <div class="fl-note">SAT e IMSS: d\xEDa 17 \xB7 CFE ${fmtMXN(C.cfeMin)}\u2013${fmtMXN(C.cfeMax)}: d\xEDa 5 \xB7 Internet ${fmtMXN(C.internet)} y agua: d\xEDa 8 \xB7 Licencias ${fmtMXN(C.licencias)}: d\xEDa 1 \xB7 Comida de Julia ${fmtMXN(C.julia)}: viernes \xB7 Anuncios ${fmtMXN(C.adsMin)}\u2013${fmtMXN(C.adsMax)}: martes \xB7 Peri\xF3dico Estudiantil (+$50,000): d\xEDa 10. Capital inicial ${fmtMXN(CAPITAL_INICIAL)}.</div></div>`;
+    <div class="fl-note">SAT e IMSS: d\xEDa 17 \xB7 CFE ${fmtMXN(C.cfeMin)}\u2013${fmtMXN(C.cfeMax)}: d\xEDa 5 \xB7 Internet ${fmtMXN(C.internet)} y agua: d\xEDa 8 \xB7 Software de dise\xF1o y RIP $2,800\u2013$4,500: d\xEDa 1 \xB7 Seguro del local $1,500\u2013$3,000: d\xEDa 3 \xB7 Mantenimiento t\xE9cnico (Offset, Plotter o Guillotina) $3,000\u2013$7,500: d\xEDa 12 \xB7 Residuos industriales $1,000\u2013$2,500: d\xEDa 22 \xB7 Comida de Julia ${fmtMXN(C.julia)}: viernes \xB7 Anuncios ${fmtMXN(C.adsMin)}\u2013${fmtMXN(C.adsMax)}: martes \xB7 Peri\xF3dico Estudiantil (+$50,000): d\xEDa 10. Capital inicial ${fmtMXN(CAPITAL_INICIAL)}.</div></div>`;
   h += `<div class="fl-blk"><div class="fl-h"><span>Bloque 5</span>Movimientos de dinero (bit\xE1cora)</div>${finLogHTML()}</div>`;
   return h;
 }
@@ -7487,7 +7519,6 @@ function openAdmin() {
     ["cfeMin", "Luz CFE m\xEDnimo (MXN)"],
     ["cfeMax", "Luz CFE m\xE1ximo (MXN)"],
     ["internet", "Internet y telefon\xEDa (MXN)"],
-    ["licencias", "Licencias y membres\xEDas (MXN)"],
     ["adsMin", "Anuncios semanales m\xEDnimo (MXN)"],
     ["adsMax", "Anuncios semanales m\xE1ximo (MXN)"],
     ["mostrador", "Precios de mostrador (\xD7, 1 = normal)"],
