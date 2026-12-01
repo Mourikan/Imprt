@@ -317,7 +317,6 @@
     <div id="shopState" class="text-lg font-bold text-white leading-tight">—</div>
     <div id="shopSub" class="text-xs text-slate-300">—</div>
   </div>
-  <div id="cargaBox" class="glass rounded-2xl px-3 py-2 pointer-events-auto text-xs font-bold max-w-[260px]">—</div>
   <button id="finBtnHud" class="foldbtn glass pointer-events-auto" title="Finanzas" aria-label="Finanzas"><svg class="ico" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v20"/><path d="M17 6H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></button>
   <button id="hvBtnHud" class="foldbtn glass pointer-events-auto" title="Historial de Ventas" aria-label="Historial de Ventas"><svg class="ico" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2h12v20l-3-2-3 2-3-2-3 2z"/><path d="M9 7h6M9 11h6M9 15h4"/></svg></button>
   <button id="sumBtnHud" class="foldbtn glass pointer-events-auto" title="Último Resumen del Día" aria-label="Último Resumen del Día"><svg class="ico" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><rect x="7" y="12" width="3" height="6"/><rect x="12" y="8" width="3" height="10"/><rect x="17" y="5" width="3" height="13"/></svg></button>
@@ -538,16 +537,7 @@
         <div class="grid sm:grid-cols-2 gap-2">
           <button class="btn" data-force="masivo">🎸 Pedido masivo de bandas</button>
           <button class="btn" data-force="cofepris">🚨 Inspección COFEPRIS</button>
-          <button class="btn" data-force="domingo">🛠 Domingo de trabajo pesado</button>
         </div>
-      </section>
-      <section>
-        <div class="font-bold mb-2"><svg class="ico" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10z"/></svg> Programar Velada de Horas Extras para Hoy</div>
-        <div class="text-xs text-slate-400 mb-2">Las horas extra solo las activas tú. Marca quién se queda: a las 5:00 PM se quedan hasta el amanecer a puerta cerrada y luego empalman con su jornada. Sara, Julia y Natasha jamás se quedan. Para cambiar la lista, márcala de nuevo y presiona Activar.</div>
-        <div id="admVelCrew" class="grid grid-cols-2 sm:grid-cols-3 gap-1 text-xs mb-2"></div>
-        <div id="admCarga" class="text-xs mb-2"></div>
-        <div id="admVelSt" class="text-xs text-slate-300 mb-2"></div>
-        <div class="flex flex-wrap gap-2"><button class="btn btn-p" id="admVelOn">Activar</button><button class="btn" id="admVelOff">Cancelar</button></div>
       </section>
       <section>
         <div class="font-bold mb-2">5 · Administrar Bitácora</div>
@@ -718,18 +708,11 @@ var clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
 // src/data.js
 var CAPITAL_INICIAL = 18e4;
-var SUELDO_QUINCENA = 8e3;
-var HORA_DOBLE = 142;
-var HORA_TRIPLE = 213;
-var PRIMA_DOMINICAL = 133.5;
 var ABRE = 9 * 60 + 30;
 var APERTURA = 7 * 60;
 var MADRUGADA = 6 * 60;
 var CIERRA = 17 * 60;
 var MEDIODIA = 12 * 60;
-var DOMINGO_ABRE = 10 * 60;
-var DOMINGO_CIERRA = 15 * 60;
-var EXTRA_HASTA = 19 * 60 + 30;
 var IMSS_POR_EMPLEADO = 2850;
 var JITTER = 12;
 var EMPLOYEES = [
@@ -747,7 +730,6 @@ var EMPLOYEES = [
   { id: "hanna", name: "Hanna", role: "Taller 3D \xB7 Alta Custodia", shift: [ABRE, CIERRA], payroll: false, color: 10146028, home: "lab_b", lab: true, xbox: true }
 ];
 var SALIDA_CONJUNTA = ["adrian", "hanna", "julia", "wachavato"];
-var CREW_DOMINGO = ["cono", "timo", "gael", "hector", "wachavato"];
 var MACHINES = [
   { id: "m1", name: "Prensa Offset 4 colores (Heidelberg)", short: "Offset", ops: ["cono", "gael", "hector", "timo", "wachavato"], help: ["adrian", "hanna"] },
   { id: "m2", name: "Prensa Digital Color de Producci\xF3n", short: "Digital", ops: ["gael", "hector", "timo", "buster", "wachavato"], help: ["hanna", "julia"] },
@@ -1006,10 +988,10 @@ var BUSINESSES = [
 ];
 var EGR_CATS = {
   nomina: "N\xF3mina",
-  extras: "Horas extra y primas",
+  extras: "N\xF3mina (pagos anteriores)",
   bonos: "Bonos manuales",
   comida: "Comida semanal de Julia",
-  cenas: "Cenas de velada",
+  cenas: "Comida (pagos anteriores)",
   cocina: "Cocina y cafetera",
   insumos: "Compras de bodega",
   luz: "Luz CFE",
@@ -1804,11 +1786,8 @@ var nAct = (s, act) => Object.values(s.emps).reduce((n, e) => n + (e.present && 
 var PERSONAL = /* @__PURE__ */ new Set(["bano", "banoWait", "desayuno", "xbox", "platica", "cel", "calle", "siesta", "snack", "afuera"]);
 var LLAVES = ["natasha", "cono", "marino", "buster", "wachavato"];
 var SALIDA_TARDE = ["cono", "timo", "gael", "hector", "natasha"];
-var VELADA_GRUPO = ["timo", "gael", "hector", "adrian", "hanna"];
-var VELADA_NUNCA = ["sara", "julia", "natasha"];
 var MEDIO_TURNO = ["buster", "marino"];
 var MEDIO_TURNO_TOPE = 13 * 60;
-var VELADA_UMBRAL = 200;
 function createState({ genesisMs: genesisMs2, seed }) {
   const g = cdmx(genesisMs2);
   const startMs = cdmxToMs(g.y, g.mo, g.day, 0, 0);
@@ -1836,7 +1815,7 @@ function createState({ genesisMs: genesisMs2, seed }) {
     acct: {},
     totals: { ing: {}, egr: {}, merma: 0, cogs: {} },
     machUse: {},
-    flags: { perMonth: null, perPaid: null, satMonth: null, swMonth: null, cfeMonth: null, aguaMonth: null, gasWeek: null, cocinaWeek: null, sundayPlanned: null },
+    flags: { perMonth: null, perPaid: null, satMonth: null, swMonth: null, cfeMonth: null, aguaMonth: null, gasWeek: null, cocinaWeek: null },
     ivaFavor: 0,
     counters: { protesis: 0, clientes: 0, pedidosBanda: 0, pedidosComerciales: 0, trabajos: 0, adminSeq: 0, retas: 0, banos: 0 },
     nextId: 1,
@@ -1857,13 +1836,7 @@ function createState({ genesisMs: genesisMs2, seed }) {
       tripWhy: "",
       idleTask: "",
       idleUntil: 0,
-      extra: false,
       working: false,
-      otWeekKey: "",
-      otWeekHrs: 0,
-      otQ: 0,
-      otHrsQ: 0,
-      primasQ: 0,
       bonusTotal: 0,
       bonusLast: 0
     };
@@ -2073,7 +2046,7 @@ function venta(s, cat, concepto, bruto, costo, estado, extra = {}) {
     e.costo = c;
     e.neta = money(bruto - c);
   }
-  for (const [k, v] of Object.entries(extra)) if (v != null) e[k] = v;
+  for (const [k2, v] of Object.entries(extra)) if (v != null) e[k2] = v;
   hvPush(s, { key, e });
   const last = s.log[s.log.length - 1];
   if (last && last.m === m && last.amt === bruto) last.hv = key;
@@ -2087,14 +2060,14 @@ function hvBackfill(s) {
   s.flags.hvInit = s.minute;
   let n = 0;
   let lastM = null;
-  let k = 0;
+  let k2 = 0;
   for (const e of s.log || []) {
     if (!(typeof e.amt === "number" && e.amt > 0) || e.hv) continue;
     const cat = logCat(e);
     if (!HV_CATS.has(cat)) continue;
-    k = e.m === lastM ? k + 1 : 0;
+    k2 = e.m === lastM ? k2 + 1 : 0;
     lastM = e.m;
-    const key = hvKey(e.m, k, "r");
+    const key = hvKey(e.m, k2, "r");
     e.hv = key;
     hvPush(s, { key, e: { m: e.m, tipo: HV_TIPO[cat], cat, concepto: String(e.txt).slice(0, 160), bruto: money(e.amt), estado: "Cobrada (recuperada de la bit\xE1cora)", rec: true } });
     n++;
@@ -2270,7 +2243,7 @@ function requestRestock(s, id, rng) {
   const timo = s.emps.timo;
   let eta, by;
   const nivel = s.inv[id] <= 0 ? "Se acab\xF3" : "Lleg\xF3 al 20%";
-  if (TIMO_FETCH.includes(id) && timo.present && t.mod >= APERTURA && t.mod < CIERRA - 30 && t.mod + 100 <= timoSale(s) && !s.flags.velada && t.dow !== 0) {
+  if (TIMO_FETCH.includes(id) && timo.present && t.mod >= APERTURA && t.mod < CIERRA - 30 && t.mod + 100 <= timoSale(s) && t.dow !== 0) {
     by = "timo";
     if (timo.tripUntil > s.minute) {
       eta = timo.tripUntil;
@@ -2368,53 +2341,25 @@ var MERMA_TXT = {
 var mermaTxt = (mid, x, q, id) => MERMA_TXT[mid] ? MERMA_TXT[mid](x, q, id) : `se echaron a perder ${x} en ${MACH[mid] && MACH[mid].name || "el taller"}`;
 function nextBizStart(minute) {
   const t = cdmx(minute * MIN);
-  for (let k = 1; k <= 3; k++) {
-    const n = cdmx(cdmxToMs(t.y, t.mo, t.day + k, 12));
+  for (let k2 = 1; k2 <= 3; k2++) {
+    const n = cdmx(cdmxToMs(t.y, t.mo, t.day + k2, 12));
     if (n.dow !== 0) return Math.floor(cdmxToMs(n.y, n.mo, n.day, 0, 0) / MIN) + ABRE;
   }
   return minute;
-}
-function bizMinutesBetween(a, b) {
-  if (b <= a) return 0;
-  let tot = 0;
-  let m = a;
-  for (let k = 0; k < 40 && m < b; k++) {
-    const t = cdmx(m * MIN);
-    const base = m - t.mod;
-    if (t.dow !== 0) tot += Math.max(0, Math.min(b, base + CIERRA) - Math.max(m, base + ABRE));
-    m = base + 1440;
-  }
-  return tot;
-}
-function evalCarga(s) {
-  ensureState(s);
-  const now = s.minute;
-  const risk = [];
-  const backlog = backlogWithin(s, 48, (m) => m !== "dz" && m !== "m3");
-  const seen = /* @__PURE__ */ new Set();
-  for (const j of s.jobs) {
-    const left = j.steps.slice(j.si).reduce((a, st) => a + Math.max(0, st.min - st.done), 0);
-    const cap2 = bizMinutesBetween(Math.max(now, j.start || now), j.due);
-    if (left > cap2 * 0.85 && !seen.has(j.order || j.client)) {
-      seen.add(j.order || j.client);
-      risk.push(j.client);
-    }
-  }
-  s.day.carga = { at: now, rec: backlog > VELADA_UMBRAL || risk.length > 0, backlog: Math.round(backlog), risk: risk.slice(0, 6) };
-  return s.day.carga;
 }
 var CFG_DEFAULT = { sueldo: 8e3, julia: 1500, cfeMin: 8e3, cfeMax: 15e3, internet: 1200, licencias: 3500, adsMin: 500, adsMax: 2e3, mostrador: 1, proyectos: 1 };
 var cfg = (s) => s.cfg || CFG_DEFAULT;
 function ensureState(s) {
   if (!s || !s.machines) return s;
   if (!s.cfg || typeof s.cfg !== "object") s.cfg = { ...CFG_DEFAULT };
-  else for (const [k, v] of Object.entries(CFG_DEFAULT)) if (typeof s.cfg[k] !== "number" || !isFinite(s.cfg[k])) s.cfg[k] = v;
+  else for (const [k2, v] of Object.entries(CFG_DEFAULT)) if (typeof s.cfg[k2] !== "number" || !isFinite(s.cfg[k2])) s.cfg[k2] = v;
   if (s.inv) {
     for (const i of INVENTORY) if (typeof s.inv[i.id] !== "number") s.inv[i.id] = i.lot;
   }
   for (const m of MACHINES) if (!s.machines[m.id]) s.machines[m.id] = { status: "idle", jobId: null, op: null, maintUntil: 0, busyUntil: 0, waiting: false };
   if (!Array.isArray(s.pickups)) s.pickups = [];
   if (!s.flags) s.flags = {};
+  quitarHorasExtra(s);
   if (!s.orders || typeof s.orders !== "object") s.orders = {};
   if (!s.flags.v20at) {
     s.flags.v20at = s.minute;
@@ -2458,6 +2403,68 @@ function ensureState(s) {
     s.pickups = [];
   }
   return s;
+}
+var OT_EMP = ["extra", "otStart", "otWeekKey", "otWeekHrs", "otQ", "otHrsQ", "primasQ"];
+var OT_DAY = ["velada", "veladaCrew", "veladaProg", "veladaSel", "overtime", "marinoExtra", "carga", "rest"];
+var OT_FLAGS = ["velada", "veladaDay", "veladaWk", "sundayPlanned", "forceVelada", "rest"];
+function quitarHorasExtra(s) {
+  const f = s.flags;
+  const d = s.day || {};
+  const t = cdmx(s.minute * MIN);
+  const vel = f.velada && typeof f.velada === "object" ? f.velada : null;
+  const pendiente = vel || d.velada && d.kind === "normal" && t.mod >= CIERRA && d.key === t.dayKey;
+  if (pendiente) {
+    const crew = vel && Array.isArray(vel.crew) ? vel.crew : Array.isArray(d.veladaCrew) ? d.veladaCrew : [];
+    for (const id of crew) {
+      const e = s.emps && s.emps[id];
+      if (!e || !e.present) continue;
+      endAct(s, id);
+      e.present = false;
+      e.loc = "away";
+      e.act = null;
+      e.task = "Fuera del local";
+      e.icon = "\u{1F3E0}";
+      e.until = 0;
+      e.working = false;
+      const p = d.plan && d.plan[id];
+      e.leftAt = d.kind === "normal" && p && d.key === t.dayKey && t.mod < p.arr ? null : t.mod;
+      if (p && p.dep === 99999) p.dep = p.dep0 ?? EMP[id].shift[1];
+      for (const m of Object.values(s.machines)) if (m.op === id) m.op = null;
+    }
+    closeDay(s, vel && typeof vel.start === "number" ? Math.min(vel.start, s.minute) : s.minute);
+    log(s, "Jornada cerrada a las 5:00 PM (sin veladas)", null, "sys");
+  }
+  if (d.kind === "sunday") {
+    for (const [id, e] of Object.entries(s.emps || {})) if (e.present) {
+      endAct(s, id);
+      e.present = false;
+      e.leftAt = t.mod;
+      e.loc = "away";
+      e.act = null;
+      e.task = "Fuera del local";
+      e.icon = "\u{1F3E0}";
+      e.until = 0;
+      e.working = false;
+    }
+    for (const m of Object.values(s.machines)) m.op = null;
+    d.kind = "closed";
+    d.plan = {};
+  }
+  if (s.day) {
+    for (const [k2, v] of Object.entries(s.day.plan || {})) if (v && v.sunday) delete s.day.plan[k2];
+  }
+  for (const k2 of OT_FLAGS) if (k2 in f) delete f[k2];
+  if (s.day) {
+    for (const k2 of OT_DAY) if (k2 in s.day) delete s.day[k2];
+  }
+  for (const e of Object.values(s.emps || {})) if (e) {
+    for (const k2 of OT_EMP) if (k2 in e) delete e[k2];
+  }
+  if (s.counters && "veladas" in s.counters) delete s.counters.veladas;
+  if (Array.isArray(s.cots) && s.cots.some(Boolean)) {
+    for (const [id, e] of Object.entries(s.emps || {})) if (e && e.act === "siesta") endAct(s, id);
+    s.cots = s.cots.map(() => null);
+  }
 }
 var cap = (t) => String(t || "").replace(/^(un|una|el|la) /, "").replace(/^./, (c) => c.toUpperCase());
 function cobrarPedidoSinPrecio(s, o) {
@@ -2511,7 +2518,6 @@ function adminEditOrder(s, ref2, { dueDelta = 0, factor = 1 } = {}) {
   const client = isOrder ? s.orders[ref2].client : jobs[0].client;
   const what = [dueDelta ? `entrega ${dueDelta > 0 ? "+" : "\u2212"}${Math.abs(dueDelta) >= 1440 ? Math.abs(dueDelta) / 1440 + " d\xEDa" : Math.abs(dueDelta) / 60 + " h"}` : "", factor !== 1 ? factor > 1 ? "m\xE1s trabajo" : "menos trabajo" : ""].filter(Boolean).join(", ");
   log(s, `Pedido ajustado por el Host - ${client} (${what})`, null, "admin");
-  if (s.day.kind === "normal") evalCarga(s);
   return client;
 }
 function adminDeleteOrder(s, ref2) {
@@ -2541,7 +2547,6 @@ function adminDeleteOrder(s, ref2) {
   }
   s.pickups = s.pickups.filter((o) => o.id !== ref2);
   log(s, `Pedido cancelado por el Host - ${client}`, null, "admin");
-  if (s.day.kind === "normal") evalCarga(s);
   return client;
 }
 function adminDeliverOrder(s, ref2) {
@@ -2569,7 +2574,6 @@ function adminDeliverOrder(s, ref2) {
   if (typeof o.readyAt !== "number") o.readyAt = s.minute;
   log(s, `Entrega forzada por el Host - ${o.client}`, null, "admin");
   deliverOrder(s, o, makeRng(hash32(s.seed >>> 0, (s.minute ^ hash32(o.id.length, s.nextId)) >>> 0)));
-  if (s.day.kind === "normal") evalCarga(s);
   return o.client;
 }
 function porCobrar(s) {
@@ -2702,10 +2706,10 @@ function createPeriodico(s, t) {
   let pd = 10;
   if (cdmx(cdmxToMs(t.y, t.mo, 10, 12)).dow === 0) pd = 11;
   const due = Math.floor(cdmxToMs(t.y, t.mo, pd, 10, 0) / MIN);
-  for (let k = 1; k <= 4; k++) {
+  for (let k2 = 1; k2 <= 4; k2++) {
     newJob(s, {
       client: "Peri\xF3dico Estudiantil",
-      product: `peri\xF3dico (lote ${k}/4)`,
+      product: `peri\xF3dico (lote ${k2}/4)`,
       qty: 2500,
       due,
       kind: "periodico",
@@ -2853,16 +2857,10 @@ function backlogWithin(s, hours, filter = () => true) {
   return r2;
 }
 function startDay(s, t, rng) {
-  const vel = s.flags.velada && s.minute < s.flags.velada.end ? s.flags.velada : null;
-  const night = new Set(vel ? vel.crew : []);
-  for (const id of Object.keys(s.emps)) if (s.emps[id].present && !night.has(id)) leave(s, id, t, true);
-  for (const id of night) endAct(s, id);
-  for (const [id, e] of Object.entries(s.emps)) {
-    if (night.has(id)) continue;
+  for (const id of Object.keys(s.emps)) if (s.emps[id].present) leave(s, id, t, true);
+  for (const e of Object.values(s.emps)) {
     e.leftAt = null;
     e.arrivedAt = null;
-    e.extra = false;
-    e.otStart = 0;
     e.tripUntil = 0;
     e.act = null;
     e.until = 0;
@@ -2870,8 +2868,7 @@ function startDay(s, t, rng) {
   s.bath = { occ: null, until: 0 };
   s.xbox = { players: [], game: "", until: 0 };
   s.cots = Array(COTS).fill(null);
-  const sundayWork = t.dow === 0 && s.flags.sundayPlanned === t.dayKey;
-  const kind = t.dow >= 1 && t.dow <= 6 ? "normal" : sundayWork ? "sunday" : "closed";
+  const kind = t.dow >= 1 && t.dow <= 6 ? "normal" : "closed";
   const d = s.day = {
     key: t.dayKey,
     dow: t.dow,
@@ -2881,8 +2878,6 @@ function startDay(s, t, rng) {
     lunchDur: 45,
     lunchCost: 0,
     lunchDish: "",
-    overtime: false,
-    marinoExtra: false,
     trips: [],
     hormiga: [],
     cofepris: null,
@@ -2892,17 +2887,9 @@ function startDay(s, t, rng) {
     arrivals: {},
     breakfast: {},
     dead: [],
-    unlocked: false,
-    velada: false,
-    veladaCrew: vel ? [...vel.crew] : [],
-    rest: []
+    unlocked: false
   };
   const rest = [];
-  s.flags.rest = null;
-  if (vel) {
-    d.unlocked = true;
-    if (!s.flags.veladaDay) s.flags.veladaDay = cdmx(vel.start * MIN).dayKey;
-  }
   const j = () => {
     const v = rng.int(-JITTER, JITTER);
     return v !== 0 ? v : (rng.chance(0.5) ? 1 : -1) * rng.int(1, 4);
@@ -2937,11 +2924,6 @@ function startDay(s, t, rng) {
       const a = rng.int(ABRE + 20, CIERRA - 60);
       d.dead.push([a, a + rng.int(25, 75)]);
     }
-  } else if (kind === "sunday") {
-    const crew = [...CREW_DOMINGO];
-    if (backlogWithin(s, 96, (m) => m === "m6") > 0) crew.push("marino");
-    for (const id of crew) if (!rest.includes(id)) d.plan[id] = { arr: rng.int(9 * 60, 11 * 60), dep: rng.int(14 * 60 + 15, DOMINGO_CIERRA), sunday: true };
-    log(s, "Domingo de trabajo pesado", null, "warn", s.minute);
   }
   if (!Object.keys(d.plan).some((id) => LLAVES.includes(id))) d.unlocked = true;
   if (t.day >= 4 && t.day < 10 && s.flags.perMonth !== t.monthKey && t.dow !== 0) createPeriodico(s, t);
@@ -2956,7 +2938,6 @@ function arriveGroup(s, ids, t, rng) {
     e.arrivedAt = t.mod;
     e.leftAt = null;
     e.loc = EMP[id].home;
-    e.extra = false;
     e.act = null;
     d.arrivals[id] = t.mod;
   }
@@ -2998,36 +2979,6 @@ function leave(s, id, t, silent = false) {
   e.until = 0;
   e.working = false;
   for (const m of Object.values(s.machines)) if (m.op === id) m.op = null;
-  payOT(s, id, t, silent);
-}
-function payOT(s, id, t, silent = false) {
-  const e = s.emps[id];
-  const def = EMP[id];
-  const plan = s.day.plan && s.day.plan[id];
-  if (!def.payroll) return;
-  let hrs = 0;
-  let prima = 0;
-  if (plan && plan.sunday) {
-    hrs = Math.round((t.mod - (e.arrivedAt ?? DOMINGO_ABRE)) / 60 * 2) / 2;
-    prima = PRIMA_DOMINICAL;
-  } else if (e.extra && e.otStart) hrs = Math.round(Math.max(0, s.minute - e.otStart) / 60 * 2) / 2;
-  else if (e.extra) hrs = Math.round(Math.max(0, t.mod - def.shift[1]) / 60 * 2) / 2;
-  if (hrs > 0 || prima > 0) {
-    const wk = isoWeekKey(t.y, t.mo, t.day);
-    if (e.otWeekKey !== wk) {
-      e.otWeekKey = wk;
-      e.otWeekHrs = 0;
-    }
-    const dbl = Math.min(hrs, Math.max(0, 9 - e.otWeekHrs));
-    const tri = hrs - dbl;
-    e.otWeekHrs += hrs;
-    const k = cfg(s).sueldo / SUELDO_QUINCENA;
-    const pay = money(dbl * money(HORA_DOBLE * k) + tri * money(HORA_TRIPLE * k) + (prima ? money(PRIMA_DOMINICAL * k) : 0));
-    e.otQ = money(e.otQ + pay);
-    e.otHrsQ += hrs;
-    if (prima) e.primasQ = money(e.primasQ + prima);
-    if (!silent) log(s, `${def.name} - Horas extra a la quincena`, null, "people");
-  }
 }
 function setAct(s, id, act, dur, task, icon, spot = null) {
   const e = s.emps[id];
@@ -3091,9 +3042,6 @@ function personalLife(s, t, rng, lunch) {
     lunchLife(s, t, rng);
     return;
   }
-  const vel = s.flags.velada;
-  const velNow = vel && s.minute >= vel.start + 120;
-  const sleeping = s.cots.filter(Boolean).length;
   const machinesWaiting = Object.values(s.machines).some((m) => m.waiting);
   for (const e0 of EMPLOYEES) {
     const id = e0.id;
@@ -3130,7 +3078,7 @@ function personalLife(s, t, rng, lunch) {
       setAct(s, id, "cel", rng.int(2, 7), "Revisando celular", "\u{1F4F1}", null);
       continue;
     }
-    const deDia = !vel && mod >= 9 * 60 && mod < CIERRA;
+    const deDia = mod >= 9 * 60 && mod < CIERRA;
     if (deDia && rng.chance(8e-4 * desgaste) && id !== "natasha" && nAct(s, "calle") < 2) {
       const why = rng.pick(STREET);
       const dur = rng.int(8, 20);
@@ -3138,17 +3086,7 @@ function personalLife(s, t, rng, lunch) {
       log(s, `${e0.name} - Sali\xF3 a despejarse`, null, "social");
       continue;
     }
-    if ((velNow && vel.crew.includes(id) && sleeping < vel.crew.length - 1 || d.kind === "sunday" && CREW_DOMINGO.includes(id)) && rng.chance(6e-3)) {
-      const k = s.cots.indexOf(null);
-      if (k >= 0) {
-        const dur = rng.int(30, 90);
-        s.cots[k] = id;
-        setAct(s, id, "siesta", dur, "Descansando en la camilla", "\u{1F634}", "cot" + k);
-        log(s, `${e0.name} - Descansando en la camilla`, null, "social");
-        continue;
-      }
-    }
-    if (!working && bizOpen(s) && rng.chance(1 / 420) && ["refrescos", "sabritas", "galletas"].some((k) => s.inv[k] >= 1)) {
+    if (!working && bizOpen(s) && rng.chance(1 / 420) && ["refrescos", "sabritas", "galletas"].some((k2) => s.inv[k2] >= 1)) {
       const got = buySnack(s, rng, e0.name);
       if (got) {
         setAct(s, id, "snack", 3, "Compra en estante", "\u{1F964}", "snacks");
@@ -3214,9 +3152,9 @@ function personalLife(s, t, rng, lunch) {
       log(s, `${list(ps.map((p) => EMP[p].name))} - Jugando Xbox`, null, "social");
     } else if (s.xbox.players.length && s.xbox.players.length < 4 && gamers.length && rng.chance(0.02)) {
       const p = rng.pick(gamers);
-      const k = s.xbox.players.length;
+      const k2 = s.xbox.players.length;
       s.xbox.players.push(p);
-      setAct(s, p, "xbox", s.xbox.until - s.minute, "Jugando Xbox", "\u{1F3AE}", "xbox:" + k);
+      setAct(s, p, "xbox", s.xbox.until - s.minute, "Jugando Xbox", "\u{1F3AE}", "xbox:" + k2);
       log(s, `${EMP[p].name} - Se uni\xF3 al Xbox`, null, "social");
     }
   }
@@ -3265,9 +3203,9 @@ function lunchLife(s, t, rng) {
       log(s, `${list(ps.map((p) => EMP[p].name))} - Jugando Xbox`, null, "social");
     } else if (s.xbox.players.length && s.xbox.players.length < 4 && want.length) {
       const p = want[0];
-      const k = s.xbox.players.length;
+      const k2 = s.xbox.players.length;
       s.xbox.players.push(p);
-      setAct(s, p, "xbox", s.xbox.until - s.minute, "Jugando Xbox", "\u{1F3AE}", "xbox:" + k);
+      setAct(s, p, "xbox", s.xbox.until - s.minute, "Jugando Xbox", "\u{1F3AE}", "xbox:" + k2);
       log(s, `${EMP[p].name} - Se uni\xF3 al Xbox`, null, "social");
     }
   }
@@ -3303,35 +3241,7 @@ function tick(s, fx2) {
     const p = d.plan[id];
     const e = s.emps[id];
     if (!e.present && e.leftAt === null && mod >= p.arr && mod < p.dep) arrivals.push(id);
-    else if (d.veladaProg && mod < CIERRA && (d.veladaSel || VELADA_GRUPO).includes(id)) continue;
-    else if (s.flags.velada && s.flags.velada.crew.includes(id)) continue;
     else if (e.present && mod >= (d.kind === "normal" && MEDIO_TURNO.includes(id) ? Math.min(p.dep, MEDIO_TURNO_TOPE) : p.dep) && e.tripUntil <= s.minute && e.act !== "calle") exits.push(id);
-  }
-  const vel = s.flags.velada;
-  if (vel) {
-    if (s.minute === vel.dinnerAt) expense(s, "cenas", rng.money(150, 495), "Cena de la velada", { kind: "food" });
-    if (s.minute >= vel.end) {
-      const crew = vel.crew.filter((id) => s.emps[id].present);
-      const stay = [];
-      for (const id of crew) {
-        endAct(s, id);
-        const p = d.plan[id];
-        if (d.kind === "normal" && p && mod < p.dep) {
-          payOT(s, id, t);
-          const e = s.emps[id];
-          e.extra = false;
-          e.otStart = 0;
-          e.arrivedAt = mod;
-          stay.push(id);
-        } else leave(s, id, t);
-      }
-      if (crew.length) log(s, `${list(crew.map((c) => EMP[c].name))} - Termin\xF3 la velada`, null, "people");
-      if (stay.length) log(s, `${list(stay.map((c) => EMP[c].name))} - Se queda a su jornada normal`, null, "people");
-      d.veladaCrew = [];
-      if (!Object.values(s.emps).some((e) => e.present)) log(s, "Local cerrado", null, "sys");
-      s.flags.velada = null;
-      closeDay(s, s.minute - 12 * 60);
-    }
   }
   if (arrivals.length) arriveGroup(s, arrivals, t, rng);
   if (exits.length) {
@@ -3342,11 +3252,7 @@ function tick(s, fx2) {
     if (!Object.values(s.emps).some((e) => e.present)) log(s, "Local cerrado", null, "sys");
   }
   const anyone = Object.values(s.emps).some((e) => e.present);
-  if (d.kind === "normal" && mod === CIERRA) {
-    if (d.velada) {
-      if (s.dayLedger) s.dayLedger.clientes = d.clientes || 0;
-    } else closeDay(s, s.minute);
-  }
+  if (d.kind === "normal" && mod === CIERRA) closeDay(s, s.minute);
   const caja = d.kind === "normal" && d.unlocked && mod >= APERTURA && mod < CIERRA ? cajera(s) : null;
   const cover = caja === "julia";
   if (cover !== !!d.cover) {
@@ -3364,7 +3270,6 @@ function tick(s, fx2) {
   if (mod % 60 === 0) {
     for (const it of INVENTORY) if (!s.restock[it.id] && bajoUmbral(s, it.id)) requestRestock(s, it.id, it.oper ? rOp(s, it.id) : rng);
   }
-  if (d.kind === "normal" && (mod === APERTURA || !d.carga && mod > APERTURA && mod < CIERRA)) evalCarga(s);
   if (bizOpen(s)) {
     let next = null;
     for (const o of Object.values(s.orders)) if (o.st === "listo" && o.due <= s.minute && (!next || o.due < next.due)) next = o;
@@ -3381,7 +3286,7 @@ function tick(s, fx2) {
       }
     }
     if (timo.tripUntil > 0 && timo.tripUntil === s.minute) log(s, "Timo - Regres\xF3 con la camioneta", null, "truck");
-    overtimeDecisions(s, t, rng);
+    medioTurno(s, t, rng);
     if (d.kind === "normal" && mod === d.lunchAt) {
       for (const [id, e] of Object.entries(s.emps)) if (e.present && e.act && e.act !== "calle" && e.act !== "bano" && e.act !== "afuera") endAct(s, id);
       if (s.xbox.players.length) s.xbox = { players: [], game: "", until: 0 };
@@ -3418,7 +3323,6 @@ function tick(s, fx2) {
   const ym = t.monthKey;
   for (const m of Object.values(s.machines)) if (m.status === "work") s.machUse[ym] = (s.machUse[ym] || 0) + 1;
   if (s.xbox.players.length) s.machUse[ym + "x"] = (s.machUse[ym + "x"] || 0) + 1;
-  if (s.day.velada && (t.mod >= 19 * 60 || t.mod < 7 * 60)) s.machUse[ym + "v"] = (s.machUse[ym + "v"] || 0) + 1;
 }
 function calendar(s, t, rng) {
   const mod = t.mod;
@@ -3432,9 +3336,8 @@ function calendar(s, t, rng) {
     const prev = cdmx(cdmxToMs(t.y, t.mo, 0, 12)).monthKey;
     const use = s.machUse[prev] || 15e3;
     const xb = s.machUse[prev + "x"] || 0;
-    const vel = s.machUse[prev + "v"] || 0;
     const lo = cfg(s).cfeMin, hi = Math.max(cfg(s).cfeMin, cfg(s).cfeMax);
-    const amt = money(lo + (hi - lo) * clamp((use + xb * 0.3 + vel * 2) / 42e3, 0, 1) + rng.range(-300, 300));
+    const amt = money(lo + (hi - lo) * clamp((use + xb * 0.3) / 42e3, 0, 1) + rng.range(-300, 300));
     expense(s, "luz", clamp(amt, lo, hi), "Luz CFE", { iva: true, ded: true });
   }
   if (t.day === 8 && mod === 10 * 60 && f.aguaMonth !== t.monthKey) {
@@ -3476,20 +3379,7 @@ function calendar(s, t, rng) {
 function payroll(s) {
   const staff = EMPLOYEES.filter((e) => e.payroll);
   const base = money(staff.length * cfg(s).sueldo);
-  let extra = 0;
-  let hrs = 0;
-  for (const e of staff) {
-    extra = money(extra + s.emps[e.id].otQ);
-    hrs += s.emps[e.id].otHrsQ;
-  }
   expense(s, "nomina", base, "N\xF3mina quincenal", { ded: true, kind: "big" });
-  if (extra > 0) expense(s, "extras", extra, "Horas extra de la quincena", { ded: true, kind: "big" });
-  for (const e of staff) {
-    const x = s.emps[e.id];
-    x.otQ = 0;
-    x.otHrsQ = 0;
-    x.primasQ = 0;
-  }
 }
 function sat(s, t) {
   const prev = cdmx(cdmxToMs(t.y, t.mo, 0, 12)).monthKey;
@@ -3517,7 +3407,7 @@ function cofeprisEvent(s, rng, forced = false) {
   const ev = forced ? COFEPRIS_EVENTS[0] : rng.pick(COFEPRIS_EVENTS);
   expense(s, "cofepris", rng.money(ev.a, ev.b), forced ? "Inspecci\xF3n de COFEPRIS" : "Tr\xE1mite de COFEPRIS");
 }
-function overtimeDecisions(s, t, rng) {
+function medioTurno(s, t, rng) {
   const d = s.day;
   const mod = t.mod;
   if (d.kind !== "normal") return;
@@ -3525,75 +3415,17 @@ function overtimeDecisions(s, t, rng) {
     for (const id of MEDIO_TURNO) {
       const e = s.emps[id];
       const p = d.plan[id];
-      if (!p || !e.present || e.act === "afuera" || e.extra) continue;
+      if (!p || !e.present || e.act === "afuera") continue;
       const pend = s.jobs.some((j) => {
         const st = j.steps[j.si];
         return st && MACH[st.m].ops.includes(id);
       });
       if (pend && rng.chance(0.35)) {
         p.dep = 12 * 60 + rng.int(8, 60);
-        e.extra = true;
         log(s, `${EMP[id].name} - Se queda a terminar un pendiente`, null, "people");
       }
     }
   }
-  if (d.veladaProg && mod >= CIERRA - 30 && mod < CIERRA && !d.velada && !s.flags.velada) {
-    d.veladaProg = false;
-    const here = (id) => s.emps[id] && s.emps[id].present && s.emps[id].act !== "afuera" && d.plan[id];
-    const sel = (d.veladaSel && d.veladaSel.length ? d.veladaSel : VELADA_GRUPO).filter((id) => !VELADA_NUNCA.includes(id));
-    const crew = sel.filter(here);
-    const faltan = sel.filter((id) => !here(id));
-    if (!crew.length) {
-      log(s, "Velada cancelada: no hay nadie de los elegidos en el local", null, "warn");
-      return;
-    }
-    if (faltan.length) log(s, `${list(faltan.map((c) => EMP[c].name))} - Ya no estaba para la velada`, null, "warn");
-    const wk = isoWeekKey(t.y, t.mo, t.day);
-    const enSemana = s.flags.veladaWk && s.flags.veladaWk.wk === wk ? s.flags.veladaWk.n : 0;
-    s.flags.veladaWk = { wk, n: enSemana + 1 };
-    const start = s.minute - mod + CIERRA;
-    const nextDay = cdmx(cdmxToMs(t.y, t.mo, t.day + 1, 12));
-    const end = Math.floor(cdmxToMs(nextDay.y, nextDay.mo, nextDay.day, 6, 30) / MIN) + rng.int(-15, 20);
-    d.velada = true;
-    d.overtime = true;
-    d.veladaCrew = [...crew];
-    s.counters.veladas = (s.counters.veladas || 0) + 1;
-    s.flags.velada = { crew, start, end, dinnerAt: start + 180 + rng.int(0, 60) };
-    s.flags.veladaDay = t.dayKey;
-    for (const id of crew) {
-      const p0 = d.plan[id].dep0 ?? EMP[id].shift[1];
-      d.plan[id].dep = 99999;
-      s.emps[id].extra = true;
-      s.emps[id].otStart = Math.min(start, s.minute - mod + p0);
-    }
-    log(s, `${list(crew.map((c) => EMP[c].name))} - Velada de horas extra`, null, "warn");
-  }
-}
-function veladaBloqueo(s) {
-  if (s.day.kind !== "normal") return "hoy no es d\xEDa h\xE1bil";
-  return null;
-}
-function adminVelada(s, on, crew = null) {
-  const t = cdmx(s.minute * MIN);
-  const d = s.day;
-  if (on) {
-    const sel = (crew || VELADA_GRUPO).filter((id) => EMP[id] && !VELADA_NUNCA.includes(id));
-    if (!sel.length) return { ok: false, msg: "Elige al menos a una persona para la velada" };
-    if (s.flags.velada || d.velada) return { ok: false, msg: "La velada de hoy ya est\xE1 en curso" };
-    if (d.kind !== "normal") return { ok: false, msg: "Hoy no es d\xEDa h\xE1bil" };
-    if (t.mod >= CIERRA) return { ok: false, msg: "Ya pasaron las 5:00 PM: progr\xE1mala ma\xF1ana antes de las 5" };
-    const b = veladaBloqueo(s);
-    if (b) return { ok: false, msg: `No se puede: ${b}` };
-    const upd = !!d.veladaProg;
-    d.veladaProg = true;
-    d.veladaSel = sel;
-    log(s, `Velada ${upd ? "actualizada" : "programada"} por el Host - ${list(sel.map((c) => EMP[c].name))}`, null, "admin");
-    return { ok: true, msg: `Velada ${upd ? "actualizada" : "programada"}: arranca a las 5:00 PM (${sel.length} personas)` };
-  }
-  if (!d.veladaProg) return { ok: false, msg: d.velada ? "La velada ya arranc\xF3" : "No hay velada programada" };
-  d.veladaProg = false;
-  log(s, "Velada cancelada por el Host", null, "admin");
-  return { ok: true, msg: "Velada cancelada" };
 }
 function customers(s, t, rng, lunch, fx2) {
   const mod = t.mod;
@@ -3615,9 +3447,9 @@ function customers(s, t, rng, lunch, fx2) {
   const cog0 = cogsOf(s, "mostrador");
   const kinds = [rng.weighted([["bn", 36], ["color", 18], ["engargolado", 9], ["enmicado", 7], ["escaneo", 6], ["tesis", 3], ["pap", 15], ["tarjetas", 3], ["lona", 3]])];
   if (rng.chance(0.2)) kinds.push(rng.weighted([["bn", 30], ["color", 20], ["pap", 50]]));
-  for (const k of kinds) {
-    if (k === "bn" || k === "engargolado") {
-      let n2 = k === "engargolado" ? rng.int(30, 180) : rng.int(5, 120);
+  for (const k2 of kinds) {
+    if (k2 === "bn" || k2 === "engargolado") {
+      let n2 = k2 === "engargolado" ? rng.int(30, 180) : rng.int(5, 120);
       if (s.inv.bond < 1 || s.inv.toner_bn <= 0) {
         items.push("(sin copias: falta papel/t\xF3ner)");
         continue;
@@ -3629,13 +3461,13 @@ function customers(s, t, rng, lunch, fx2) {
       total += money(n2 * p);
       items.push(`${n2} copias B/N`);
       ricoh += n2;
-      if (k === "engargolado" && s.inv.engargolado >= 1) {
+      if (k2 === "engargolado" && s.inv.engargolado >= 1) {
         take(s, "engargolado", 1, rng);
         if ((s.inv.aros || 0) >= 1) take(s, "aros", 1, rng);
         total += rng.money(25, 65);
         items.push("1 engargolado");
       }
-    } else if (k === "color") {
+    } else if (k2 === "color") {
       let n2 = rng.int(1, 20);
       if (s.inv.bond < 1 || s.inv.toner_color <= 0) {
         items.push("(sin t\xF3ner color)");
@@ -3646,7 +3478,7 @@ function customers(s, t, rng, lunch, fx2) {
       take(s, "toner_color", n2 * 0.02, rng);
       total += n2 * rng.pick([5, 6, 8, 10, 12, 15]);
       items.push(`${n2} impresiones l\xE1ser a color`);
-    } else if (k === "enmicado") {
+    } else if (k2 === "enmicado") {
       const n2 = rng.int(1, 4);
       if (s.inv.micas < n2 * 2) {
         items.push("(sin micas)");
@@ -3655,11 +3487,11 @@ function customers(s, t, rng, lunch, fx2) {
       take(s, "micas", n2 * 2, rng);
       total += n2 * rng.money(15, 40);
       items.push(`${n2} enmicado${n2 > 1 ? "s" : ""}`);
-    } else if (k === "escaneo") {
+    } else if (k2 === "escaneo") {
       const n2 = rng.int(1, 10);
       total += n2 * rng.pick([5, 8, 10]);
       items.push(`${n2} escaneo${n2 > 1 ? "s" : ""}`);
-    } else if (k === "tesis") {
+    } else if (k2 === "tesis") {
       const amt = rng.money(250, 600);
       total += amt;
       items.push("impresi\xF3n de tesis empastada");
@@ -3670,7 +3502,7 @@ function customers(s, t, rng, lunch, fx2) {
         due: s.minute + 1440,
         steps: [{ m: "m3", min: 15, need: { bond: 180, toner_bn: 0.5 } }, { m: "m9", min: 25, need: { engargolado: 1 } }]
       });
-    } else if (k === "pap") {
+    } else if (k2 === "pap") {
       const o = rng.pick([["plumas", 10, 15, "pluma", 3], ["folders", 8, 12, "folder", 5], ["sobres", 5, 8, "sobre", 10], ["cintas", 25, 35, "cinta", 1]]);
       let n2 = rng.int(1, o[4]);
       if (s.inv[o[0]] < 1) {
@@ -3681,12 +3513,12 @@ function customers(s, t, rng, lunch, fx2) {
       take(s, o[0], n2, rng);
       total += money(n2 * rng.money(o[1], o[2]));
       items.push(`${n2} ${o[3]}${n2 > 1 ? "s" : ""}`);
-    } else if (k === "tarjetas") {
+    } else if (k2 === "tarjetas") {
       const def = COMERCIAL.tarjetas(rng, 0);
       total += def.unit;
       items.push("1 millar de tarjetas de presentaci\xF3n");
       newJob(s, { client: who, product: "tarjetas de presentaci\xF3n", qty: 1, due: s.minute + rng.int(1, 2) * 1440, steps: def.steps });
-    } else if (k === "lona") {
+    } else if (k2 === "lona") {
       const m2 = rng.int(1, 4);
       total += m2 * rng.money(110, 180);
       items.push(`lona impresa de ${m2} m\xB2`);
@@ -3741,7 +3573,7 @@ function production(s, t, rng, lunch) {
     e._used = false;
     e.working = false;
   }
-  const heavy = backlogWithin(s, 48) > 450 || !!s.flags.velada;
+  const heavy = backlogWithin(s, 48) > 450;
   const ids = MACHINES.map((m) => m.id);
   const claimed = new Set(Object.values(s.machines).map((m) => m.jobId).filter(Boolean));
   for (const mid of ids) {
@@ -4064,11 +3896,11 @@ function adminDeleteLog(s, idx) {
   if (e.hv && side === "ing") ventaEstado(s, e.hv, "Anulada (registro borrado por el Host)", { anulada: true });
   if (s.dayLedger && typeof s.dayLedger.cash0 === "number" && e.m < s.dayLedger.from) s.dayLedger.cash0 = money(s.dayLedger.cash0 - e.amt);
   if (s.lastSummary && typeof s.lastSummary.cash0 === "number" && e.m < s.lastSummary.from) s.lastSummary.cash0 = money(s.lastSummary.cash0 - e.amt);
-  const dec = (o, k, v) => {
+  const dec = (o, k2, v) => {
     if (o) {
-      const n = money((o[k] || 0) - v);
-      if (Math.abs(n) < 0.01) delete o[k];
-      else o[k] = n;
+      const n = money((o[k2] || 0) - v);
+      if (Math.abs(n) < 0.01) delete o[k2];
+      else o[k2] = n;
     }
   };
   dec(s.totals[side], cat, amt);
@@ -4136,10 +3968,10 @@ function finBreak(p) {
   const ing = p.ing || {}, egr = p.egr || {}, cogs = p.cogs || null;
   const sum = (o) => Object.values(o || {}).reduce((x, y) => x + y, 0);
   const bruta = money(sum(ing));
-  const rub = RUBROS.map(([k, name, cats]) => {
+  const rub = RUBROS.map(([k2, name, cats]) => {
     const b = money(cats.reduce((x, c) => x + (ing[c] || 0), 0));
-    const m = cogs ? money(cogs[k] || 0) : 0;
-    return { k, name, bruta: b, mat: m, neta: money(b - m) };
+    const m = cogs ? money(cogs[k2] || 0) : 0;
+    return { k: k2, name, bruta: b, mat: m, neta: money(b - m) };
   });
   const otros = money(bruta - rub.reduce((x, r2) => x + r2.bruta, 0));
   const matTot = cogs ? money(sum(cogs)) : 0;
@@ -4156,14 +3988,14 @@ function dayTotals(s) {
 function adminSetCfg(s, patch) {
   ensureState(s);
   const changed = [];
-  for (const [k, v0] of Object.entries(patch || {})) {
-    if (!(k in CFG_DEFAULT)) continue;
+  for (const [k2, v0] of Object.entries(patch || {})) {
+    if (!(k2 in CFG_DEFAULT)) continue;
     let v = Number(v0);
     if (!isFinite(v) || v < 0) continue;
-    v = k === "mostrador" || k === "proyectos" ? Math.round(clamp(v, 0.25, 4) * 100) / 100 : money(v);
-    if (s.cfg[k] !== v) {
-      s.cfg[k] = v;
-      changed.push(k);
+    v = k2 === "mostrador" || k2 === "proyectos" ? Math.round(clamp(v, 0.25, 4) * 100) / 100 : money(v);
+    if (s.cfg[k2] !== v) {
+      s.cfg[k2] = v;
+      changed.push(k2);
     }
   }
   if (s.cfg.cfeMax < s.cfg.cfeMin) s.cfg.cfeMax = s.cfg.cfeMin;
@@ -4186,22 +4018,6 @@ function forceEvent(s, type) {
   const t = cdmx(s.minute * MIN);
   if (type === "masivo") createOrder(s, rng, "banda", { target: rng.range(15500, 18e3), lines: 3, urgent: true, masivo: true });
   else if (type === "cofepris") cofeprisEvent(s, rng, true);
-  else if (type === "velada") adminVelada(s, true);
-  else if (type === "domingo") {
-    if (t.dow === 0) {
-      s.flags.sundayPlanned = t.dayKey;
-      const keep = s.day;
-      s.day = { key: null };
-      startDay(s, t, rng);
-      s.day.clientes = keep.clientes || 0;
-      s.day.ventas = keep.ventas || 0;
-    } else {
-      const k = cdmx(cdmxToMs(t.y, t.mo, t.day + (7 - t.dow), 12)).dayKey;
-      s.flags.sundayPlanned = k;
-      log(s, "Domingo de trabajo programado por el Host", null, "admin");
-      if (backlogWithin(s, 24 * 9) < 600) createOrder(s, rng, "banda", { target: rng.range(14e3, 18e3), lines: 3, urgent: false, masivo: true });
-    }
-  }
 }
 
 // src/store.js
@@ -4211,7 +4027,7 @@ var MAX_SNAPS = 21;
 function serialize(s) {
   const c = { ...s };
   delete c._dirty;
-  return JSON.stringify(c, (k, v) => k === "_used" ? void 0 : v);
+  return JSON.stringify(c, (k2, v) => k2 === "_used" ? void 0 : v);
 }
 function snapshotOf(s) {
   const c = JSON.parse(serialize(s));
@@ -4290,7 +4106,7 @@ var LocalStore = class {
     return o;
   }
   dropAfter(minute) {
-    for (const [k, raw] of Object.entries(this.snaps)) if (JSON.parse(raw).minute > minute) delete this.snaps[k];
+    for (const [k2, raw] of Object.entries(this.snaps)) if (JSON.parse(raw).minute > minute) delete this.snaps[k2];
     this._snapDirty = true;
     this.flushSnaps();
   }
@@ -4323,7 +4139,7 @@ import { getDatabase, ref, onValue, set, update, get, onDisconnect, query, order
 var app = initializeApp(CONFIG.FIREBASE);
 var db = getDatabase(app);
 var P = CONFIG.DB_PATH;
-var r = (k) => ref(db, k ? `${P}/${k}` : P);
+var r = (k2) => ref(db, k2 ? `${P}/${k2}` : P);
 var VIEW_NODES = ["reloj", "caja", "multiplicador", "inventario", "empleados", "maquinas", "dia", "finanzas", "reabasto", "bitacora", "fx", "version", "tachados"];
 var JSON_NODES = /* @__PURE__ */ new Set(["empleados", "maquinas", "dia", "finanzas", "reabasto", "fx"]);
 var LOG_KEEP = 300;
@@ -4336,17 +4152,17 @@ var cloud = {
       this.connected = !!s.val();
       cb("_conn", this.connected);
     });
-    for (const k of VIEW_NODES) {
-      onValue(r(k), (snap) => {
+    for (const k2 of VIEW_NODES) {
+      onValue(r(k2), (snap) => {
         let v = snap.val();
-        if (JSON_NODES.has(k) && typeof v === "string") {
+        if (JSON_NODES.has(k2) && typeof v === "string") {
           try {
             v = JSON.parse(v);
           } catch {
             v = null;
           }
         }
-        cb(k, v);
+        cb(k2, v);
       });
     }
   },
@@ -4361,7 +4177,7 @@ var cloud = {
   /** Escritura atómica multi-ruta bajo /partida. Valores objeto de nodos JSON se serializan. */
   write(patch) {
     const out = {};
-    for (const [k, v] of Object.entries(patch)) out[k] = JSON_NODES.has(k) && v !== null && typeof v !== "string" ? JSON.stringify(v) : v;
+    for (const [k2, v] of Object.entries(patch)) out[k2] = JSON_NODES.has(k2) && v !== null && typeof v !== "string" ? JSON.stringify(v) : v;
     return update(r(), out);
   },
   /** Historial de ventas: escucha las últimas `limit` ventas. Devuelve la función para dejar de escuchar. */
@@ -4662,7 +4478,7 @@ function posterTexture(band, i) {
     lines.push(cur.trim());
     const fs = lines.length > 2 ? 30 : 38;
     g.font = `900 ${fs}px Inter, Arial`;
-    lines.forEach((ln, k) => g.fillText(ln, w / 2, h * 0.72 + (k - (lines.length - 1) / 2) * (fs + 4)));
+    lines.forEach((ln, k2) => g.fillText(ln, w / 2, h * 0.72 + (k2 - (lines.length - 1) / 2) * (fs + 4)));
     g.font = "700 15px Inter, Arial";
     g.fillStyle = pal[1];
     g.fillText("TOUR 2026 \xB7 CDMX", w / 2, h * 0.92);
@@ -5266,17 +5082,17 @@ function createScene(container) {
   posterAt(1, -22.02, 2.1, 8.6, Math.PI / 2);
   posterAt(2, -17.6, 1.25, 6.07, 0);
   posterAt(3, -14.4, 1.25, 6.07, 0);
-  [-20.2, -0.9, 2].forEach((x, k) => posterAt(4 + k, x, 1.9, -15.04, 0));
+  [-20.2, -0.9, 2].forEach((x, k2) => posterAt(4 + k2, x, 1.9, -15.04, 0));
   posterAt(7, -22.02, 2, -6.6, Math.PI / 2);
   posterAt(8, -22.02, 2, -8.1, Math.PI / 2);
   const POT = new THREE.CylinderGeometry(0.26, 0.2, 0.5, 14);
   const LEAF = new THREE.IcosahedronGeometry(0.34, 1);
   const potMat = mat(11817737, { roughness: 0.85 });
   const leafMats = [mat(1409085, { roughness: 0.85 }), mat(2270042, { roughness: 0.85 }), mat(1467700, { roughness: 0.85 })];
-  for (const [x, z, k] of [[-21.4, 6.1, 1], [-9.5, 14.4, 0.9], [2.7, 14.4, 1.1], [10.7, 14.4, 1], [21.5, -3.6, 0.9], [-21.5, -14.4, 1.2], [3.4, -14.4, 1]]) {
+  for (const [x, z, k2] of [[-21.4, 6.1, 1], [-9.5, 14.4, 0.9], [2.7, 14.4, 1.1], [10.7, 14.4, 1], [21.5, -3.6, 0.9], [-21.5, -14.4, 1.2], [3.4, -14.4, 1]]) {
     const g = new THREE.Group();
     g.position.set(x, 0, z);
-    g.scale.setScalar(k);
+    g.scale.setScalar(k2);
     const pot = new THREE.Mesh(POT, potMat);
     pot.position.y = 0.25;
     pot.castShadow = true;
@@ -5312,14 +5128,14 @@ function createScene(container) {
     for (const x of [-1.4, 1.4]) for (const z of [-0.35, 0.35]) g.add(box(0.07, 2.6, 0.07, 16347926, x, 0, z));
     for (let s = 0; s < 3; s++) g.add(box(2.9, 0.05, 0.8, 1920728, 0, 0.2 + s * 0.85, 0));
     const items = [];
-    for (let s = 0; s < 3; s++) for (let k = 0; k < 5; k++) {
+    for (let s = 0; s < 3; s++) for (let k2 = 0; k2 < 5; k2++) {
       let m;
       if (rd.roll) {
-        m = cyl(0.14, 0.7, k % 2 ? 15857145 : 13358561, -1.12 + k * 0.56, 0.25 + s * 0.85, 0, 12);
+        m = cyl(0.14, 0.7, k2 % 2 ? 15857145 : 13358561, -1.12 + k2 * 0.56, 0.25 + s * 0.85, 0, 12);
         m.rotation.x = Math.PI / 2;
         m.position.y += 0.14;
-      } else if (rd.can) m = cyl(0.16, 0.35, [44783, 15466636, 16773632, 2236962, 8141549][k], -1.12 + k * 0.56, 0.25 + s * 0.85, 0, 12);
-      else m = rbox(0.48, 0.42, 0.6, k % 2 ? rd.color : new THREE.Color(rd.color).multiplyScalar(0.85).getHex(), -1.12 + k * 0.56, 0.25 + s * 0.85, 0, void 0, 0.03);
+      } else if (rd.can) m = cyl(0.16, 0.35, [44783, 15466636, 16773632, 2236962, 8141549][k2], -1.12 + k2 * 0.56, 0.25 + s * 0.85, 0, 12);
+      else m = rbox(0.48, 0.42, 0.6, k2 % 2 ? rd.color : new THREE.Color(rd.color).multiplyScalar(0.85).getHex(), -1.12 + k2 * 0.56, 0.25 + s * 0.85, 0, void 0, 0.03);
       g.add(m);
       items.push(m);
     }
@@ -5331,8 +5147,8 @@ function createScene(container) {
     const tape = mat(14071946);
     for (const [px, pz] of [[5.95, -14.4], [10.05, -14.4]]) {
       scene2.add(box(0.95, 0.12, 0.95, 10119999, px, 0, pz));
-      for (let l = 0; l < 3; l++) for (let k = 0; k < 2; k++) {
-        const b = rbox(0.42, 0.34, 0.84, [13148266, 12160858, 13806456][(l + k) % 3], px - 0.22 + k * 0.44, 0.12 + l * 0.35, pz, void 0, 0.02);
+      for (let l = 0; l < 3; l++) for (let k2 = 0; k2 < 2; k2++) {
+        const b = rbox(0.42, 0.34, 0.84, [13148266, 12160858, 13806456][(l + k2) % 3], px - 0.22 + k2 * 0.44, 0.12 + l * 0.35, pz, void 0, 0.02);
         const t = new THREE.Mesh(new THREE.BoxGeometry(0.43, 0.012, 0.12), tape);
         t.position.set(0, 0.17, 0);
         b.add(t);
@@ -5498,7 +5314,7 @@ function createScene(container) {
   function spotFor(id, e, P2) {
     const loc = e.loc;
     const [base, idxS] = String(e.actSpot || "").split(":");
-    const k = +idxS || 0;
+    const k2 = +idxS || 0;
     switch (loc) {
       case "away":
       case "calle":
@@ -5512,7 +5328,7 @@ function createScene(container) {
       case "desayuno":
         return SEATS[(P2.idx + 3) % SEATS.length];
       case "xbox":
-        return XBOX_SEATS[k % 4];
+        return XBOX_SEATS[k2 % 4];
       case "bano":
         return SPOTS.bath;
       case "banoWait":
@@ -5523,7 +5339,7 @@ function createScene(container) {
         return SPOTS.snacks.clone().add(V(P2.idx % 3 * 0.45, P2.idx % 2 * 0.5));
       case "platica": {
         const c = SPOTS[base] || SPOTS.chat_plant;
-        const a = k / 3 * Math.PI * 2;
+        const a = k2 / 3 * Math.PI * 2;
         return c.clone().add(V(Math.cos(a) * 0.75, Math.sin(a) * 0.75));
       }
       case "cel":
@@ -5700,8 +5516,8 @@ ${job.product} de ${job.client}` : ""}`;
       pr.pl.material.emissive.setHex(on ? 2278750 : 0);
     });
     const sl = [state.inv.sabritas / 60, state.inv.galletas / 48, state.inv.refrescos / 48];
-    snackMeshes.forEach((m, k) => {
-      m.visible = k % 4 / 4 < sl[Math.floor(k / 4)];
+    snackMeshes.forEach((m, k2) => {
+      m.visible = k2 % 4 / 4 < sl[Math.floor(k2 / 4)];
     });
     const byRack = racks.map(() => []);
     for (const it of INVENTORY) byRack[it.rack].push(Math.min(1, (state.inv[it.id] || 0) / it.lot));
@@ -5710,8 +5526,8 @@ ${job.product} de ${job.client}` : ""}`;
       const avg = byRack[r2].reduce((a, b) => a + b, 0) / byRack[r2].length;
       sumAll += avg;
       const n = Math.round(avg * items.length);
-      items.forEach((m, k) => {
-        m.visible = k < n;
+      items.forEach((m, k2) => {
+        m.visible = k2 < n;
       });
     });
     const whTxt = "";
@@ -5810,9 +5626,9 @@ ${job.product} de ${job.client}` : ""}`;
       const withPhone = act === "cel";
       if (withPhone) P2.a2.rotation.x = -1.25;
       if (act === "xbox" && arrived) {
-        const k = Math.sin(tnow * 7 + P2.phase) * 0.12;
-        P2.a1.rotation.x = -1 + k;
-        P2.a2.rotation.x = -1 - k;
+        const k2 = Math.sin(tnow * 7 + P2.phase) * 0.12;
+        P2.a1.rotation.x = -1 + k2;
+        P2.a2.rotation.x = -1 - k2;
         P2.body.rotation.z = Math.sin(tnow * 1.3 + P2.phase) * 0.05;
       }
       if (act === "desayuno" && arrived) P2.a1.rotation.x = -0.9 + Math.sin(tnow) * 0.2;
@@ -5893,13 +5709,13 @@ ${job.product} de ${job.client}` : ""}`;
       if (f.type !== "customer") continue;
       const C = custPool.find((c) => !c.busy);
       if (!C) return;
-      const k = custPool.filter((c) => c.busy && c.stage <= 2).length;
+      const k2 = custPool.filter((c) => c.busy && c.stage <= 2).length;
       C.busy = true;
       C.stage = 1;
       C.snack = f.snack;
       C.g.visible = true;
       C.g.position.set(-30 + Math.random() * 3, 0, 17.6);
-      const spot = SPOTS.counter_cust.clone().add(V(k % 4 * 0.8 - 1.2, Math.floor(k / 4) * 0.8));
+      const spot = SPOTS.counter_cust.clone().add(V(k2 % 4 * 0.8 - 1.2, Math.floor(k2 / 4) * 0.8));
       C.path = [V(-16, 16.6), V(-16, 15), V(-16, 13.4), spot];
       C.wait = Math.max(2, f.wait * 60 / Math.max(1, rate)) * (rate > 1 ? 1 : 0.25);
     }
@@ -6009,8 +5825,8 @@ var RE = /\p{Extended_Pictographic}️?/gu;
 function tv(str) {
   if (!NO_EMOJI || typeof str !== "string") return str;
   return str.replace(RE, (m) => {
-    const k = m.replace("\uFE0F", "");
-    return k in MAP ? MAP[k] : "\u2022";
+    const k2 = m.replace("\uFE0F", "");
+    return k2 in MAP ? MAP[k2] : "\u2022";
   });
 }
 function installTvFallback(root = document.body) {
@@ -6095,20 +5911,11 @@ function migrate(s) {
   if (s.machines) ensureState(s);
   if (s.v === 5) {
     s.v = 6;
-    if (s.day) {
-      s.day.unlocked = true;
-      s.day.velada = false;
-      s.day.veladaCrew = [];
-      s.day.rest = [];
-    }
-    if (s.flags) {
-      s.flags.velada = null;
-      s.flags.rest = null;
-      s.flags.forceVelada = false;
-    }
+    if (s.day) s.day.unlocked = true;
   }
   return s;
 }
+var OBSOLETAS = ["veladaActiva", "huboVeladaAyer", "personalVelada", "horasExtrasRecomendadas", "velada", "veladas", "horasExtra"];
 function valid(s) {
   return !!s && s.v === ENGINE_VERSION && s.seed === CONFIG.SEED >>> 0 && s.genesis === genesisMs();
 }
@@ -6120,7 +5927,7 @@ function buildView() {
   if (!V2.reloj || !V2.empleados || !V2.maquinas || !V2.dia) return null;
   const r2 = V2.reloj;
   const logObj = V2.bitacora || {};
-  const log2 = Object.keys(logObj).sort().map((k) => logObj[k]);
+  const log2 = Object.keys(logObj).sort().map((k2) => logObj[k2]);
   return {
     v: ENGINE_VERSION,
     minute: r2.minute,
@@ -6148,8 +5955,8 @@ function buildView() {
     log: log2
   };
 }
-function onNode(k, v) {
-  if (k === "_conn") {
+function onNode(k2, v) {
+  if (k2 === "_conn") {
     if (v && role === "host") {
       cloud.hostPresence(myId, myClaim).catch(() => {
       });
@@ -6157,8 +5964,8 @@ function onNode(k, v) {
     }
     return;
   }
-  V2[k] = v;
-  if (k === "tachados") {
+  V2[k2] = v;
+  if (k2 === "tachados") {
     tachVer++;
     finKey = "";
     renderFin(true);
@@ -6166,7 +5973,7 @@ function onNode(k, v) {
     renderHV();
     return;
   }
-  if (k === "reloj" && v) {
+  if (k2 === "reloj" && v) {
     hostState = { online: !!v.online, hostAt: v.hostAt || 0, hostId: v.hostId || null, seenAt: Date.now() };
     if (role === "host" && v.hostId && v.hostId !== myId && (v.claimAt || 0) < myClaim) {
       if (pub) pub.relojAt = 0;
@@ -6183,16 +5990,16 @@ function onNode(k, v) {
   const prevMinute = S && S.minute;
   S = buildView();
   if (!S) return;
-  if (k === "reloj") {
+  if (k2 === "reloj") {
     if (lastRev !== null && S.rev > lastRev) toast("Cambios del Host recibidos");
     if (prevMinute != null && Math.abs(S.minute - prevMinute) > 30) scene.snap();
     lastRev = S.rev;
   }
-  if (k === "fx" && v && v.seq !== lastFxSeq) {
+  if (k2 === "fx" && v && v.seq !== lastFxSeq) {
     if (lastFxSeq !== -1 && Array.isArray(v.list)) scene.pushFx(v.list, S.clock.real ? 1 : S.clock.rate);
     lastFxSeq = v.seq;
   }
-  if (k === "bitacora") {
+  if (k2 === "bitacora") {
     lastLogKey = "";
     if (tab === "log") renderPanel(true);
   }
@@ -6268,6 +6075,8 @@ async function becomeHost() {
   myClaim = Math.max(Date.now(), (rel && rel.claimAt || 0) + 1);
   pub = { nodes: {}, motorAt: 0, logTail: null, at: 0, fx: [], fxSeq: V2.fx && V2.fx.seq || 0 };
   await cloud.hostPresence(myId, myClaim);
+  cloud.write(Object.fromEntries(OBSOLETAS.map((k2) => [k2, null]))).catch(() => {
+  });
   S = pick2;
   role = "host";
   keepAwake(true);
@@ -6312,11 +6121,11 @@ function publish(force = false, fullLog = false) {
   if (!force && now - pub.at < 1e3) return;
   pub.at = now;
   const patch = {};
-  const put = (k, v) => {
+  const put = (k2, v) => {
     const j = typeof v === "string" ? v : JSON.stringify(v);
-    if (pub.nodes[k] !== j) {
-      pub.nodes[k] = j;
-      patch[k] = typeof v === "object" ? v : v;
+    if (pub.nodes[k2] !== j) {
+      pub.nodes[k2] = j;
+      patch[k2] = typeof v === "object" ? v : v;
     }
   };
   const reloj = { ...S.clock, minute: S.minute, rev: S.rev, hostId: myId, claimAt: myClaim, online: true };
@@ -6330,9 +6139,9 @@ function publish(force = false, fullLog = false) {
   put("multiplicador", S.clock.real ? 1 : S.clock.rate);
   {
     const prev = pub.inv || (pub.inv = {});
-    for (const [k, v] of Object.entries(S.inv)) if (prev[k] !== v) {
-      prev[k] = v;
-      patch["inventario/" + k] = v;
+    for (const [k2, v] of Object.entries(S.inv)) if (prev[k2] !== v) {
+      prev[k2] = v;
+      patch["inventario/" + k2] = v;
     }
   }
   put("empleados", { emps: S.emps, bath: S.bath, xbox: S.xbox, cots: S.cots });
@@ -6387,22 +6196,22 @@ function publish(force = false, fullLog = false) {
     S.hdNew = [];
     const full = {};
     for (const op of hdOps) {
-      const k = op.key;
-      if (!k) continue;
+      const k2 = op.key;
+      if (!k2) continue;
       if (op.rec) {
-        full[k] = { rec: JSON.parse(JSON.stringify(op.rec)), idx: { ...op.idx } };
-        patch["historialDiario/" + k] = full[k].rec;
-        patch["historialDiarioIndice/" + k] = full[k].idx;
-      } else if (full[k]) {
-        const f = full[k];
+        full[k2] = { rec: JSON.parse(JSON.stringify(op.rec)), idx: { ...op.idx } };
+        patch["historialDiario/" + k2] = full[k2].rec;
+        patch["historialDiarioIndice/" + k2] = full[k2].idx;
+      } else if (full[k2]) {
+        const f = full[k2];
         if (op.anular && f.rec[op.side] && f.rec[op.side][op.anular]) f.rec[op.side][op.anular].anulada = true;
         Object.assign(f.rec, op.set);
         Object.assign(f.idx, op.set);
       } else {
-        if (op.anular) patch[`historialDiario/${k}/${op.side}/${op.anular}/anulada`] = true;
+        if (op.anular) patch[`historialDiario/${k2}/${op.side}/${op.anular}/anulada`] = true;
         for (const [fk, v] of Object.entries(op.set || {})) if (v != null) {
-          patch[`historialDiario/${k}/${fk}`] = v;
-          patch[`historialDiarioIndice/${k}/${fk}`] = v;
+          patch[`historialDiario/${k2}/${fk}`] = v;
+          patch[`historialDiarioIndice/${k2}/${fk}`] = v;
         }
       }
     }
@@ -6444,8 +6253,8 @@ function hostStep(now) {
       if (big && !catching) catching = { from: S.minute, to: target };
       if (catching) catching.to = target;
       fx.length = 0;
-      advance(S, target, { budgetMs: big ? document.hidden ? 400 : 45 : 10, fx, onDayStart: (st, k) => {
-        store.addSnap(k, st);
+      advance(S, target, { budgetMs: big ? document.hidden ? 400 : 45 : 10, fx, onDayStart: (st, k2) => {
+        store.addSnap(k2, st);
       } });
       if (fx.length && !catching) {
         scene.pushFx(fx, S.clock.real ? 1 : S.clock.rate);
@@ -6564,12 +6373,6 @@ function renderHUD(ms) {
   }
   if (!S) return;
   checkSummary();
-  const cb = $("#cargaBox");
-  const ct = cargaTxt();
-  if (cb.textContent !== ct.t) {
-    cb.textContent = ct.t;
-    cb.className = `glass rounded-2xl px-3 py-2 pointer-events-auto text-xs font-bold max-w-[260px] ${ct.c}`;
-  }
   const c = $("#cash");
   c.textContent = fmtMXN(S.cash);
   if (lastCash !== null && S.cash !== lastCash) {
@@ -6589,22 +6392,15 @@ function renderHUD(ms) {
   }
   const present = Object.values(S.emps).filter((e) => e.present && e.act !== "afuera").length;
   const outside = Object.values(S.emps).filter((e) => e.present && e.act === "afuera").length;
-  const vCrew = (d.veladaCrew || []).filter((id) => S.emps[id] && S.emps[id].present);
   let st = "Cerrado";
   let sub = "Luces apagadas \xB7 cortina abajo";
-  if (vCrew.length && (t.mod >= 17 * 60 || t.mod < 9 * 60)) {
-    st = "\u{1F319} Velada de horas extra";
-    sub = `${vCrew.map((id) => EMP[id].name).join(", ")} \xB7 hasta el amanecer`;
-  } else if (outside && !present) {
+  if (outside && !present) {
     st = "\u{1F512} Cerrado";
     sub = `${outside} esperando afuera a que llegue alguien con llave`;
   } else if (present) {
-    if (d.kind === "sunday") {
-      st = "\u{1F6E0} Domingo de trabajo pesado";
-      sub = `${present} personas \xB7 hasta las 3:00 PM`;
-    } else if (t.mod >= 17 * 60 && d.overtime) {
-      st = "\u{1F319} Horas extra";
-      sub = `${present} personas`;
+    if (d.kind === "normal" && t.mod >= 17 * 60) {
+      st = "Cerrando";
+      sub = `${present} personas saliendo \xB7 cierre 5:00 PM`;
     } else if (d.kind === "normal" && t.mod >= d.lunchAt && t.mod < d.lunchAt + d.lunchDur) {
       st = "\u{1F372} Hora de la comida";
       sub = `${present} personas comiendo`;
@@ -6630,7 +6426,7 @@ var lastLogKey = "";
 var logFilter = "all";
 var LOG_FIN = /* @__PURE__ */ new Set(["in", "band", "snack", "out", "big", "food", "merma", "admin"]);
 var LOG_SOC = /* @__PURE__ */ new Set(["social", "people", "lab", "truck"]);
-var logPass = (k) => logFilter === "all" || (logFilter === "fin" ? LOG_FIN.has(k) : LOG_SOC.has(k));
+var logPass = (k2) => logFilter === "all" || (logFilter === "fin" ? LOG_FIN.has(k2) : LOG_SOC.has(k2));
 function renderPanel(force = false) {
   const body = $("#panelBody");
   if (!S) {
@@ -6673,18 +6469,19 @@ function renderPanel(force = false) {
 function empHTML() {
   const xb = S.xbox && S.xbox.players && S.xbox.players.length ? `\u{1F3AE} Sala Xbox: ${S.xbox.players.map((id) => EMP[id] ? EMP[id].name : id).join(", ")} - Jugando Xbox` : "\u{1F3AE} Sala Xbox: libre";
   const bn = S.bath && S.bath.occ ? '\u{1F6BB} Ba\xF1o: <b class="text-rose-300">Ocupado</b>' : '\u{1F6BB} Ba\xF1o: <b class="text-emerald-300">Libre</b>';
-  let h = `<div class="text-xs text-slate-400 mb-1">N\xF3mina: ${EMPLOYEES.filter((e) => e.payroll).length} empleados x ${fmtMXN(SUELDO_QUINCENA)} por quincena (${fmtMXN(EMPLOYEES.filter((e) => e.payroll).length * SUELDO_QUINCENA)}). Adrian y Hanna no cobran ni generan ingresos.</div>
+  const sq = (S.cfg || CFG_DEFAULT).sueldo;
+  const np = EMPLOYEES.filter((e) => e.payroll).length;
+  let h = `<div class="text-xs text-slate-400 mb-1">N\xF3mina: ${np} empleados x ${fmtMXN(sq)} por quincena (${fmtMXN(np * sq)}), solo sueldo base m\xE1s los bonos que des desde el Men\xFA Supremo. Sin horas extra. Adrian y Hanna no cobran ni generan ingresos.</div>
     <div class="text-xs text-slate-300 mb-2 flex flex-col gap-0.5"><span>${xb}</span><span>${bn}</span></div>`;
   for (const e of EMPLOYEES) {
     const x = S.emps[e.id];
     const arr = S.day.arrivals && S.day.arrivals[e.id] != null ? hhmm(S.day.arrivals[e.id]) : "\u2014";
-    const resting = (S.day.rest || []).includes(e.id) && !x.present;
-    const status = resting ? "Descanso pagado" : !x.present ? x.leftAt != null ? `Se fue ${hhmm(x.leftAt)}` : "Fuera" : x.act === "afuera" ? "Esperando afuera" : x.loc === "trip" ? "En camioneta" : x.extra ? "Horas extra" : "En el local";
-    const col = resting ? "bg-violet-500/20 text-violet-300" : !x.present ? "bg-slate-700 text-slate-300" : x.act === "afuera" ? "bg-slate-600/40 text-slate-200" : x.loc === "trip" ? "bg-sky-500/20 text-sky-300" : x.extra ? "bg-amber-500/20 text-amber-300" : "bg-emerald-500/20 text-emerald-300";
+    const status = !x.present ? x.leftAt != null ? `Se fue ${hhmm(x.leftAt)}` : "Fuera" : x.act === "afuera" ? "Esperando afuera" : x.loc === "trip" ? "En camioneta" : "En el local";
+    const col = !x.present ? "bg-slate-700 text-slate-300" : x.act === "afuera" ? "bg-slate-600/40 text-slate-200" : x.loc === "trip" ? "bg-sky-500/20 text-sky-300" : "bg-emerald-500/20 text-emerald-300";
     h += `<div class="py-2 border-b border-slate-700/40">
       <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full" style="background:#${e.color.toString(16).padStart(6, "0")}"></span><b class="text-sm">${e.name}</b><span class="text-[11px] text-slate-400">${e.role}</span><span class="flex-1"></span><span class="pill ${col}">${status}</span></div>
       <div class="text-xs text-slate-200 mt-1">${x.present ? `${x.icon || "\u2022"} ${esc(x.task || "")}` : "\u2014"}</div>
-      <div class="text-[11px] text-slate-500 mt-0.5">Horario ${hhmm(e.shift[0])}\u2013${hhmm(e.shift[1])} \xB7 Lleg\xF3 hoy: ${arr}${e.payroll ? ` \xB7 Extra quincena: ${x.otHrsQ} h (${fmtMXN(x.otQ)})${x.bonusTotal ? ` \xB7 Bonos: ${fmtMXN(x.bonusTotal)} (\xFAltimo ${fmtMXN(x.bonusLast)})` : ""}` : " \xB7 Sin sueldo en n\xF3mina"}</div>
+      <div class="text-[11px] text-slate-500 mt-0.5">Horario ${hhmm(e.shift[0])}\u2013${hhmm(e.shift[1])} \xB7 Lleg\xF3 hoy: ${arr}${e.payroll ? ` \xB7 Sueldo quincenal ${fmtMXN(sq)}${x.bonusTotal ? ` \xB7 Bonos: ${fmtMXN(x.bonusTotal)} (\xFAltimo ${fmtMXN(x.bonusLast)})` : ""}` : " \xB7 Sin sueldo en n\xF3mina"}</div>
     </div>`;
   }
   return h;
@@ -6716,21 +6513,8 @@ var dayTxt = (m) => {
   const t = cdmx(m * MIN);
   return `${DOW[t.dow].slice(0, 3)} ${t.day}`;
 };
-function cargaTxt() {
-  const d = S && S.day;
-  const c = d && d.carga;
-  if (!d || d.kind !== "normal") return { t: "Hoy no se abre al p\xFAblico", c: "text-slate-300" };
-  if (d.velada) return { t: "\u{1F319} Velada en curso (a puerta cerrada)", c: "text-violet-300" };
-  if (d.veladaProg) return { t: "\u{1F319} Velada programada para hoy a las 5:00 PM", c: "text-violet-300" };
-  if (!c) return { t: "Carga de Trabajo: evaluando\u2026", c: "text-slate-300" };
-  return c.rec ? { t: "\u26A0 Horas Extras Recomendadas Hoy (Alta carga de proyectos)", c: "text-amber-300" } : { t: "Carga de Trabajo: Normal", c: "text-emerald-300" };
-}
 function projHTML() {
-  const c = cargaTxt();
-  const k = S.day && S.day.carga;
-  let h = `<div class="rounded-xl bg-slate-800/60 p-2 mb-2"><div class="text-sm font-bold ${c.c}">${c.t}</div>`;
-  if (k) h += `<div class="text-[11px] text-slate-400 mt-0.5">Evaluado ${hhmm(cdmx(k.at * MIN).mod)} \xB7 ${Math.round(k.backlog / 60)} h de m\xE1quina para las pr\xF3ximas 48 h${k.risk.length ? ` \xB7 En riesgo: ${k.risk.map(esc).join(", ")}` : ""}. Es solo una recomendaci\xF3n: la velada se activa desde el Men\xFA Supremo.</div>`;
-  h += "</div>";
+  let h = "";
   const host = role === "host";
   const now = S.minute;
   const fecha = (m) => {
@@ -6856,9 +6640,8 @@ function finPeriod() {
 }
 var ING_LBL = { mostrador: "Ventas de Mostrador", bandas: "Pedidos de Bandas (incl. Eli Noise)", proyectos: "Proyectos 50/50 y Peri\xF3dico Estudiantil", snacks: "Venta de Snacks y Refrescos" };
 var GASTO_BLOQ = [
-  ["N\xF3mina quincenal", ["nomina"]],
-  ["Horas extra y cenas de velada", ["extras", "cenas"]],
-  ["Comida de Julia (viernes)", ["comida"]],
+  ["N\xF3mina quincenal", ["nomina", "extras"]],
+  ["Comida de Julia (viernes)", ["comida", "cenas"]],
   ["Servicios y Ads", ["luz", "internet", "licencias", "marketing", "envios", "servicios", "gasolina"]],
   ["Impuestos y tr\xE1mites (SAT, IMSS, COFEPRIS)", ["sat", "cofepris"]],
   ["Resurtido de bodega al 20% (compras de insumos)", ["insumos"]],
@@ -6912,10 +6695,9 @@ function finContentHTML() {
   if (per.mes) h += `<div class="fl-sub">Fiscal del mes</div><div class="fl-line fl-g"><span class="fl-c">IVA cobrado</span><span class="fl-v"><b>${fmtMXN(per.mes.ivaC)}</b></span></div><div class="fl-line fl-g"><span class="fl-c">IVA acreditable</span><span class="fl-v"><b>${fmtMXN(per.mes.ivaA)}</b></span></div><div class="fl-line fl-g"><span class="fl-c">Base gravable estimada (ISR)</span><span class="fl-v"><b>${fmtMXN(Math.max(0, per.mes.ingNeto - per.mes.deducible))}</b></span></div>`;
   const staff = EMPLOYEES.filter((e) => e.payroll);
   const C = S.cfg || CFG_DEFAULT;
-  const ot = staff.reduce((x, e) => x + S.emps[e.id].otQ, 0);
   const t = cdmx(S.minute * MIN);
-  const nextPay = t.day < 15 || t.day === 15 && t.mod < 18 * 60 ? `15/${t.mo}` : `${t.lastDay}/${t.mo}`;
-  h += `<div class="fl-sub">Pr\xF3ximos compromisos</div><div class="fl-line fl-g"><span class="fl-c">N\xF3mina ${nextPay}<small>${staff.length} personas \xD7 ${fmtMXN(C.sueldo)} + horas extra acumuladas ${fmtMXN(ot)}</small></span><span class="fl-v"><b>${fmtMXN(staff.length * C.sueldo + ot)}</b></span></div>
+  const nextPay = t.day < 15 || t.day === 15 && t.mod < 18 * 60 ? `15/${t.mo}` : t.day < t.lastDay || t.mod < 18 * 60 ? `${t.lastDay}/${t.mo}` : `15/${t.mo % 12 + 1}`;
+  h += `<div class="fl-sub">Pr\xF3ximos compromisos</div><div class="fl-line fl-g"><span class="fl-c">N\xF3mina ${nextPay}<small>${staff.length} personas \xD7 ${fmtMXN(C.sueldo)} (sueldo base; los bonos se pagan aparte)</small></span><span class="fl-v"><b>${fmtMXN(staff.length * C.sueldo)}</b></span></div>
     <div class="fl-note">SAT e IMSS: d\xEDa 17 \xB7 CFE ${fmtMXN(C.cfeMin)}\u2013${fmtMXN(C.cfeMax)}: d\xEDa 5 \xB7 Internet ${fmtMXN(C.internet)} y agua: d\xEDa 8 \xB7 Licencias ${fmtMXN(C.licencias)}: d\xEDa 1 \xB7 Comida de Julia ${fmtMXN(C.julia)}: viernes \xB7 Anuncios ${fmtMXN(C.adsMin)}\u2013${fmtMXN(C.adsMax)}: martes \xB7 Peri\xF3dico Estudiantil (+$50,000): d\xEDa 10. Capital inicial ${fmtMXN(CAPITAL_INICIAL)}.</div></div>`;
   h += `<div class="fl-blk"><div class="fl-h"><span>Bloque 5</span>Movimientos de dinero (bit\xE1cora)</div>${finLogHTML()}</div>`;
   return h;
@@ -7019,7 +6801,7 @@ function renderHV() {
   const f = HV_F[hvFilter] || HV_F.all;
   const rows = Object.entries(hvData).filter(([, e]) => e && typeof e.bruto === "number" && f(e) && (!q || norm(txtPub(e.concepto) + " " + e.estado + " " + (HV_TIPOS[e.tipo] || "")).includes(q))).sort((a, b) => a[0] < b[0] ? 1 : -1);
   let n = 0, bruto = 0, costo = 0, neta = 0, sinCosto = 0, anul = 0;
-  for (const [k, e] of rows) {
+  for (const [k2, e] of rows) {
     if (e.anulada) {
       anul++;
       continue;
@@ -7042,7 +6824,7 @@ function renderHV() {
   let h = "";
   let lastDay = "";
   let shown = 0;
-  for (const [k, e] of rows) {
+  for (const [k2, e] of rows) {
     if (shown === 0) h += '<div class="hv-row hv-head"><span class="t">Hora</span><span class="hv-x">Concepto</span><span class="hv-tp">Tipo</span><span class="hv-n">Bruto</span><span class="hv-n hv-ne">Neto</span></div>';
     if (shown++ >= MAXR) {
       h += `<div class="hv-note p-3">Se muestran las ${MAXR} m\xE1s recientes de este filtro. Usa la b\xFAsqueda para encontrar una venta espec\xEDfica.</div>`;
@@ -7123,9 +6905,9 @@ function hdSelect(key) {
   $("#hdVentas").scrollTop = 0;
   $("#hdGastos").scrollTop = 0;
 }
-var fechaLarga = (k) => {
-  const [y, mo, d] = String(k).split("-").map(Number);
-  if (!y) return k;
+var fechaLarga = (k2) => {
+  const [y, mo, d] = String(k2).split("-").map(Number);
+  if (!y) return k2;
   const dow = new Date(Date.UTC(y, mo - 1, d, 12)).getUTCDay();
   return `${DOW[dow]} ${d} de ${MES[mo - 1]} de ${y}`;
 };
@@ -7143,9 +6925,9 @@ function renderHDSel() {
     $("#hdCount").textContent = hdState === "loading" ? "Cargando\u2026" : "Se guarda un d\xEDa cada vez que se detona el Resumen del D\xEDa";
     return;
   }
-  sel.innerHTML = keys.map((k) => {
-    const x = hdIdxData[k] || {};
-    return `<option value="${esc(k)}" ${k === hdSel ? "selected" : ""}>${esc(fechaLarga(k))} \xB7 neta ${fmtMXN(x.neta || 0)}</option>`;
+  sel.innerHTML = keys.map((k2) => {
+    const x = hdIdxData[k2] || {};
+    return `<option value="${esc(k2)}" ${k2 === hdSel ? "selected" : ""}>${esc(fechaLarga(k2))} \xB7 neta ${fmtMXN(x.neta || 0)}</option>`;
   }).join("");
   $("#hdCount").textContent = `${fmtNum(keys.length)} ${keys.length === 1 ? "d\xEDa guardado" : "d\xEDas guardados"} \xB7 no se borran al limpiar la bit\xE1cora`;
 }
@@ -7169,7 +6951,7 @@ function renderHDDay() {
   };
   if (hdState.startsWith("error")) return msg(`No se pudo leer el historial en Firebase (${esc(hdState.slice(6))}).`);
   if (hdDayState.startsWith("error")) return msg(`No se pudo leer el d\xEDa en Firebase (${esc(hdDayState.slice(6))}).`);
-  if (hdDayState === "none" || !hdSel && hdState === "ok") return msg("Todav\xEDa no hay d\xEDas guardados. El primero se guarda en cuanto se detone el pr\xF3ximo Resumen del D\xEDa (5:00 PM, o al amanecer si hubo velada).");
+  if (hdDayState === "none" || !hdSel && hdState === "ok") return msg("Todav\xEDa no hay d\xEDas guardados. El primero se guarda en cuanto se detone el pr\xF3ximo Resumen del D\xEDa (5:00 PM).");
   if (!hdDay) return msg(hdDayState === "loading" || hdState === "loading" ? "Cargando el d\xEDa\u2026" : "Ese d\xEDa ya no est\xE1 disponible.");
   const d = hdDay;
   const live = (o) => Object.values(o || {}).filter((x) => x && !x.anulada && typeof x.amt === "number");
@@ -7245,14 +7027,14 @@ function openSummary(refresh = false) {
   const st = body.scrollTop;
   if (!L) {
     $("#sumDate").textContent = "Todav\xEDa no termina ninguna jornada";
-    body.innerHTML = '<div class="text-slate-400 text-xs">El primer resumen aparece al cierre de las 5:00 PM (o al amanecer si hay velada).</div>';
+    body.innerHTML = '<div class="text-slate-400 text-xs">El primer resumen aparece al cierre de las 5:00 PM.</div>';
     if (!refresh) openModal("#sumModal");
     return;
   }
   const t = cdmx(L.day * MIN);
   const c = cdmx(L.at * MIN);
   $("#sumDate").textContent = `${DOW[t.dow]} ${t.day} de ${MES[t.mo - 1]} de ${t.y} \xB7 cierre ${hhmm(c.mod)}`;
-  const rows = (obj, names, cls) => Object.entries(obj || {}).filter(([, v]) => v).sort((a, b) => b[1] - a[1]).map(([k, v]) => `<div class="flex justify-between gap-3 py-0.5"><span class="text-slate-300">${esc(names[k] || (k === "admin" ? "Ajustes del Host" : k))}</span><span class="font-mono ${cls}">${fmtMXN(v)}</span></div>`).join("") || '<div class="text-slate-500 text-xs py-0.5">Sin movimientos</div>';
+  const rows = (obj, names, cls) => Object.entries(obj || {}).filter(([, v]) => v).sort((a, b) => b[1] - a[1]).map(([k2, v]) => `<div class="flex justify-between gap-3 py-0.5"><span class="text-slate-300">${esc(names[k2] || (k2 === "admin" ? "Ajustes del Host" : k2))}</span><span class="font-mono ${cls}">${fmtMXN(v)}</span></div>`).join("") || '<div class="text-slate-500 text-xs py-0.5">Sin movimientos</div>';
   const pos = L.balance >= 0;
   body.innerHTML = finBlocksHTML({ ing: L.ing, egr: L.egr, cogs: L.cogs || null, insumosPre: L.insumosPre || 0 }, { extra: `<div class="fl-line fl-g"><span class="fl-c">Caja al inicio de la jornada</span><span class="fl-v"><b>${typeof L.cash0 === "number" ? fmtMXN(L.cash0) + " MXN" : "\u2014"}</b></span></div><div class="fl-line fl-g"><span class="fl-c">Caja al cierre</span><span class="fl-v"><b>${fmtMXN(L.cash)} MXN</b></span></div><div class="fl-line fl-g"><span class="fl-c">Clientes atendidos en mostrador</span><span class="fl-v"><b>${fmtNum(L.clientes || 0)}</b></span></div>` }) + '<div class="fl-note">Incluye todo lo que entr\xF3 y sali\xF3 desde el resumen anterior.</div>';
   if (refresh) body.scrollTop = st;
@@ -7381,7 +7163,7 @@ function wireUI() {
   }
   const applyFold = () => {
     const b = document.body;
-    for (const k of ["hud", "cam", "panel"]) b.classList.toggle("fold-" + k, !!fold[k]);
+    for (const k2 of ["hud", "cam", "panel"]) b.classList.toggle("fold-" + k2, !!fold[k2]);
     b.classList.toggle("clean", !!fold.clean);
     $("#cleanBtn").innerHTML = fold.clean ? `${ICON.menu}<span class="lbl"> Mostrar men\xFAs</span>` : `${ICON.broom}<span class="lbl"> Pantalla limpia</span>`;
     $("#cleanBtn").title = fold.clean ? "Mostrar los men\xFAs (tecla H)" : "Ocultar todos los men\xFAs (tecla H)";
@@ -7680,21 +7462,6 @@ function wireUI() {
       toast(`Pedido ajustado: ${who}`);
     }
   });
-  $("#admVelOn").addEventListener("click", () => {
-    if (!admin) return;
-    const crew = [...document.querySelectorAll("#admVelCrew input:checked")].map((x) => x.value);
-    const r2 = adminVelada(S, true, crew);
-    toast(r2.msg);
-    if (r2.ok) commit();
-    openAdmin();
-  });
-  $("#admVelOff").addEventListener("click", () => {
-    if (!admin) return;
-    const r2 = adminVelada(S, false);
-    toast(r2.msg);
-    if (r2.ok) commit();
-    openAdmin();
-  });
   $("#admLogClear").addEventListener("click", () => {
     if (!admin) return;
     if (!confirm("\xBFBorrar toda la bit\xE1cora para todos los espectadores? No se puede deshacer.")) return;
@@ -7726,18 +7493,13 @@ function openAdmin() {
     ["mostrador", "Precios de mostrador (\xD7, 1 = normal)"],
     ["proyectos", "Precio de proyectos (\xD7, 1 = normal)"]
   ];
-  $("#admCfg").innerHTML = CFG_LBL.map(([k, l]) => `<label class="flex items-center justify-between gap-2"><span class="text-slate-300">${l}</span><input data-cfg="${k}" type="number" step="${k === "mostrador" || k === "proyectos" ? "0.05" : "0.5"}" min="0" value="${C[k]}" class="w-28" /></label>`).join("");
+  $("#admCfg").innerHTML = CFG_LBL.map(([k2, l]) => `<label class="flex items-center justify-between gap-2"><span class="text-slate-300">${l}</span><input data-cfg="${k2}" type="number" step="${k2 === "mostrador" || k2 === "proyectos" ? "0.05" : "0.5"}" min="0" value="${C[k2]}" class="w-28" /></label>`).join("");
   const t = cdmx(simNowMs());
   $("#admJump").value = `${t.y}-${String(t.mo).padStart(2, "0")}-${String(t.day).padStart(2, "0")}T${String(t.h).padStart(2, "0")}:${String(t.mi).padStart(2, "0")}`;
   const old = store.oldestSnapMinute();
   $("#admRewindInfo").textContent = old ? `Se puede retroceder hasta ${dueTxt(old)} (puntos de restauraci\xF3n diarios de las \xFAltimas 3 semanas en este equipo).` : "A\xFAn no hay puntos de restauraci\xF3n (se crea uno cada medianoche simulada).";
   $("#admSync").innerHTML = `Firebase: <b class="${cloud.connected ? "text-emerald-300" : "text-amber-300"}">${cloud.connected ? "conectado" : "sin conexi\xF3n (se reintenta solo)"}</b> \xB7 nodo <code>/${CONFIG.DB_PATH}</code> \xB7 revisi\xF3n #${S.rev}.<br>Esta pesta\xF1a es el <b>Host</b>: corre el motor y transmite a todos los espectadores. Seguir\xE1 transmitiendo aunque cierres este men\xFA, hasta que cierres la pesta\xF1a o cedas el control. Si no hay Host conectado, la imprenta queda en pausa para los espectadores y, al volver, el Host calcula el tiempo perdido.`;
   document.querySelectorAll("[data-rate]").forEach((b) => b.classList.toggle("on", !S.clock.real && +b.dataset.rate === S.clock.rate));
-  const ct = cargaTxt();
-  $("#admCarga").innerHTML = `<b class="${ct.c}">${esc(ct.t)}</b>`;
-  $("#admVelSt").textContent = S.day.velada ? `Estado: velada en curso (${(S.day.veladaCrew || []).map((id) => EMP[id] ? EMP[id].name : id).join(", ")}).` : S.day.veladaProg ? "Estado: programada para hoy a las 5:00 PM." : "Estado: sin velada programada.";
-  const selV = S.day.veladaProg && S.day.veladaSel ? S.day.veladaSel : ["timo", "gael", "hector", "adrian", "hanna"];
-  $("#admVelCrew").innerHTML = EMPLOYEES.filter((e) => !VELADA_NUNCA.includes(e.id)).map((e) => `<label class="flex items-center gap-1.5"><input type="checkbox" value="${e.id}" ${selV.includes(e.id) ? "checked" : ""}/> ${esc(e.name)}</label>`).join("");
   const be = $("#admBonusEmp");
   const keep = be.value;
   be.innerHTML = EMPLOYEES.filter((e) => e.payroll).map((e) => `<option value="${e.id}">${esc(e.name)}</option>`).join("");
