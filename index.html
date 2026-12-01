@@ -57,6 +57,18 @@
   .st-listo { background: #10b981; color: #052e1f; }
   .st-ent { background: rgba(100,116,139,.3); color: #cbd5e1; }
   .st-anul { background: rgba(244,63,94,.2); color: #fda4af; }
+  /* v36: Pedidos por secciones fijas y estado de cobro */
+  .st-ant { background: rgba(245,158,11,.18); color: #fcd34d; }
+  .st-liq { background: rgba(16,185,129,.18); color: #6ee7b7; }
+  .ped-h { display: flex; align-items: center; gap: 6px; margin: 12px 0 2px; font-size: 13px; font-weight: 800; color: #e2e8f0; }
+  .ped-h span { font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 999px; background: rgba(100,116,139,.35); color: #cbd5e1; }
+  .ped-empty { font-size: 12px; color: #64748b; padding: 4px 2px 6px; }
+  .ped-cnt { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; font-size: 11px; font-weight: 700; }
+  .ped-cnt span { padding: 1px 7px; border-radius: 999px; background: rgba(15,23,42,.5); }
+  .ped-cnt .pc-l { color: #6ee7b7; } .ped-cnt .pc-p { color: #7dd3fc; } .ped-cnt .pc-a { color: #fcd34d; } .ped-cnt .pc-e { color: #cbd5e1; }
+  /* v36: pestañas del panel en dos renglones si no caben (antes se cortaban y el candado quedaba fuera de vista) */
+  #panelTabs .tab { flex: none; }
+  #panelBody { overflow-wrap: break-word; } #panelBody .pill, #panelBody .st-pill { white-space: nowrap; flex-shrink: 0; }
   .mny { display: grid; grid-template-columns: auto 1fr; gap: 1px 10px; margin-top: 6px; font-size: 12px; }
   .mny > span { color: #94a3b8; } .mny > b { text-align: right; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; color: #e2e8f0; }
   .mny > b.ok { color: #6ee7b7; } .mny > b.due { color: #fcd34d; } .mny i { font-style: normal; font-family: Inter, system-ui, sans-serif; font-size: 10px; color: #94a3b8; margin-left: 4px; }
@@ -94,6 +106,7 @@
   @media (min-width: 768px) {
     #panel { right: var(--tv-gap) !important; }
     #hud { right: calc(420px + var(--tv-gap) + 12px) !important; }
+    body:not(.fold-panel):not(.clean) #camBar { max-width: calc(100% - 420px - var(--tv-gap) - 24px); }   /* v36: la barra de cámara ya no se mete bajo el panel */
     #finModal, #sumModal, #adminModal, #pwModal, #hvModal, #hdModal { padding-right: var(--tv-gap) !important; padding-left: 12px !important; }
     .fin-card { width: min(1100px, calc(100vw - var(--tv-gap) - 40px)) !important; }
   }
@@ -254,6 +267,7 @@
 .fl-big { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px; margin: 12px 0 6px; }
 .fl-big > div { border-radius: 14px; padding: 14px 18px; background: rgba(15,23,42,.55); border: 1px solid rgba(148,163,184,.18); }
 .fl-big span { display: block; font-size: 14px; color: #94a3b8; font-weight: 600; } .fl-big b { display: block; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 28px; font-weight: 700; color: #f8fafc; line-height: 1.3; white-space: nowrap; }
+.fl-big.c3 { grid-template-columns: repeat(3, minmax(0,1fr)); } .fl-big.c3 > div:not(.fl-main) b { font-size: 24px; }
 .fl-big .fl-main { grid-column: 1 / -1; background: rgba(30,41,59,.7); border-color: rgba(148,163,184,.35); } .fl-big .fl-main b { font-size: 38px; }
 .fl-note { font-size: 13.5px; color: #94a3b8; margin-top: 8px; line-height: 1.5; }
 .fl-empty { color: #64748b; padding: 10px 2px; font-size: 15px; }
@@ -261,7 +275,7 @@
 #finBody .daysep { font-size: 12px; padding: 12px 2px 4px; }
 #finBody .fl-blk > .daysep:first-of-type { padding-top: 4px; }
 #sumBody .fl-line { font-size: 14px; padding: 7px 2px; grid-template-columns: minmax(0,1fr) auto auto; } #sumBody .fl-line.fl-g { grid-template-columns: minmax(0,1fr) auto; } #sumBody .fl-v b { font-size: 14px; } #sumBody .fl-v { font-size: 12px; }
-#sumBody .fl-h { font-size: 16px; } #sumBody .fl-big b { font-size: 20px; } #sumBody .fl-big .fl-main b { font-size: 26px; } #sumBody .fl-big > div { padding: 10px 12px; } #sumBody .fl-blk { margin-bottom: 18px; }
+#sumBody .fl-h { font-size: 16px; } #sumBody .fl-big b { font-size: 20px; } #sumBody .fl-big.c3 { grid-template-columns: 1fr; } #sumBody .fl-big.c3 > div:not(.fl-main) b { font-size: 20px; } #sumBody .fl-big .fl-main b { font-size: 26px; } #sumBody .fl-big > div { padding: 10px 12px; } #sumBody .fl-blk { margin-bottom: 18px; }
 /* v27 Código de color: entra dinero = verde, sale dinero = rojo (bitácora, Finanzas, historiales, Resumen) */
 :root { --in: #22c55e; --out: #ef4444; }
 .logrow.mi .x, .logrow.mi .a, .logrow.mi .a.up { color: var(--in) !important; } .logrow.mo .x, .logrow.mo .a, .logrow.mo .a.dn { color: var(--out) !important; }
@@ -287,7 +301,7 @@
 #hvList .hv-row.anul .hv-x, #hvList .hv-row.anul .hv-n { color: #64748b; } #hvList .hv-row.anul .hv-x::after { content: ' (anulada por el Host)'; font-size: 12px; }
 
 @media (max-width: 767px) {
-  .fl-line { grid-template-columns: 1fr 1fr; } .fl-line > .fl-c { grid-column: 1 / -1; } .fl-line > .fl-v { text-align: left; } .fl-line.fl-g { grid-template-columns: minmax(0,1fr) auto; } .fl-line.fl-g > .fl-c { grid-column: auto; } .fl-line.fl-g > .fl-v { text-align: right; } .fl-big { grid-template-columns: 1fr; } .fl-big b { font-size: 22px; } .fl-big .fl-main b { font-size: 26px; }
+  .fl-line { grid-template-columns: 1fr 1fr; } .fl-line > .fl-c { grid-column: 1 / -1; } .fl-line > .fl-v { text-align: left; } .fl-line.fl-g { grid-template-columns: minmax(0,1fr) auto; } .fl-line.fl-g > .fl-c { grid-column: auto; } .fl-line.fl-g > .fl-v { text-align: right; } .fl-big, .fl-big.c3 { grid-template-columns: 1fr; } .fl-big b { font-size: 22px; } .fl-big .fl-main b { font-size: 26px; }
   .fl-acts { justify-content: flex-start; } .fl-btn { font-size: 13px; padding: 8px 12px; }
   #hvList .hv-row { grid-template-columns: 54px minmax(0,1fr) 96px; } #hvList .hv-tp, #hvList .hv-ne { display: none; }
 }
@@ -345,12 +359,12 @@
 
 <!-- Panel derecho -->
 <div id="panel" class="glass fixed z-20 top-2 right-2 bottom-2 w-[420px] rounded-2xl flex flex-col overflow-hidden">
-  <div class="flex items-center gap-1 px-2 pt-2 pb-1.5 border-b border-slate-700/50 overflow-x-auto scroll">
+  <div id="panelTabs" class="flex flex-wrap items-center gap-1 px-2 pt-2 pb-1.5 border-b border-slate-700/50">
     <button class="tab on" data-tab="log">Bitácora</button>
     <button class="tab" data-tab="emp">Personal</button>
     <button class="tab" data-tab="mach">Máquinas</button>
     <button class="tab" data-tab="inv">Bodega</button>
-    <button class="tab" data-tab="proj">Proyectos</button>
+    <button class="tab" data-tab="proj" title="Pedidos y proyectos: pendientes, en producción, entregados">Pedidos</button>
     <button class="tab" data-tab="acct">Finanzas</button>
     <button class="tab" id="hvBtn" title="Historial de Ventas de toda la partida">Ventas</button>
     <div class="flex-1"></div>
@@ -2049,7 +2063,7 @@ function venta(s, cat, concepto, bruto, costo, estado, extra = {}) {
     e.costo = c;
     e.neta = money(bruto - c);
   }
-  for (const [k2, v] of Object.entries(extra)) if (v != null) e[k2] = v;
+  for (const [k, v] of Object.entries(extra)) if (v != null) e[k] = v;
   hvPush(s, { key, e });
   const last = s.log[s.log.length - 1];
   if (last && last.m === m && last.amt === bruto) last.hv = key;
@@ -2063,14 +2077,14 @@ function hvBackfill(s) {
   s.flags.hvInit = s.minute;
   let n = 0;
   let lastM = null;
-  let k2 = 0;
+  let k = 0;
   for (const e of s.log || []) {
     if (!(typeof e.amt === "number" && e.amt > 0) || e.hv) continue;
     const cat = logCat(e);
     if (!HV_CATS.has(cat)) continue;
-    k2 = e.m === lastM ? k2 + 1 : 0;
+    k = e.m === lastM ? k + 1 : 0;
     lastM = e.m;
-    const key = hvKey(e.m, k2, "r");
+    const key = hvKey(e.m, k, "r");
     e.hv = key;
     hvPush(s, { key, e: { m: e.m, tipo: HV_TIPO[cat], cat, concepto: String(e.txt).slice(0, 160), bruto: money(e.amt), estado: "Cobrada (recuperada de la bit\xE1cora)", rec: true } });
     n++;
@@ -2344,8 +2358,8 @@ var MERMA_TXT = {
 var mermaTxt = (mid, x, q, id) => MERMA_TXT[mid] ? MERMA_TXT[mid](x, q, id) : `se echaron a perder ${x} en ${MACH[mid] && MACH[mid].name || "el taller"}`;
 function nextBizStart(minute) {
   const t = cdmx(minute * MIN);
-  for (let k2 = 1; k2 <= 3; k2++) {
-    const n = cdmx(cdmxToMs(t.y, t.mo, t.day + k2, 12));
+  for (let k = 1; k <= 3; k++) {
+    const n = cdmx(cdmxToMs(t.y, t.mo, t.day + k, 12));
     if (n.dow !== 0) return Math.floor(cdmxToMs(n.y, n.mo, n.day, 0, 0) / MIN) + ABRE;
   }
   return minute;
@@ -2355,7 +2369,7 @@ var cfg = (s) => s.cfg || CFG_DEFAULT;
 function ensureState(s) {
   if (!s || !s.machines) return s;
   if (!s.cfg || typeof s.cfg !== "object") s.cfg = { ...CFG_DEFAULT };
-  else for (const [k2, v] of Object.entries(CFG_DEFAULT)) if (typeof s.cfg[k2] !== "number" || !isFinite(s.cfg[k2])) s.cfg[k2] = v;
+  else for (const [k, v] of Object.entries(CFG_DEFAULT)) if (typeof s.cfg[k] !== "number" || !isFinite(s.cfg[k])) s.cfg[k] = v;
   if (s.inv) {
     for (const i of INVENTORY) if (typeof s.inv[i.id] !== "number") s.inv[i.id] = i.lot;
   }
@@ -2454,14 +2468,14 @@ function quitarHorasExtra(s) {
     d.plan = {};
   }
   if (s.day) {
-    for (const [k2, v] of Object.entries(s.day.plan || {})) if (v && v.sunday) delete s.day.plan[k2];
+    for (const [k, v] of Object.entries(s.day.plan || {})) if (v && v.sunday) delete s.day.plan[k];
   }
-  for (const k2 of OT_FLAGS) if (k2 in f) delete f[k2];
+  for (const k of OT_FLAGS) if (k in f) delete f[k];
   if (s.day) {
-    for (const k2 of OT_DAY) if (k2 in s.day) delete s.day[k2];
+    for (const k of OT_DAY) if (k in s.day) delete s.day[k];
   }
   for (const e of Object.values(s.emps || {})) if (e) {
-    for (const k2 of OT_EMP) if (k2 in e) delete e[k2];
+    for (const k of OT_EMP) if (k in e) delete e[k];
   }
   if (s.counters && "veladas" in s.counters) delete s.counters.veladas;
   if (Array.isArray(s.cots) && s.cots.some(Boolean)) {
@@ -2709,10 +2723,10 @@ function createPeriodico(s, t) {
   let pd = 10;
   if (cdmx(cdmxToMs(t.y, t.mo, 10, 12)).dow === 0) pd = 11;
   const due = Math.floor(cdmxToMs(t.y, t.mo, pd, 10, 0) / MIN);
-  for (let k2 = 1; k2 <= 4; k2++) {
+  for (let k = 1; k <= 4; k++) {
     newJob(s, {
       client: "Peri\xF3dico Estudiantil",
-      product: `peri\xF3dico (lote ${k2}/4)`,
+      product: `peri\xF3dico (lote ${k}/4)`,
       qty: 2500,
       due,
       kind: "periodico",
@@ -3089,7 +3103,7 @@ function personalLife(s, t, rng, lunch) {
       log(s, `${e0.name} - Sali\xF3 a despejarse`, null, "social");
       continue;
     }
-    if (!working && bizOpen(s) && rng.chance(1 / 420) && ["refrescos", "sabritas", "galletas"].some((k2) => s.inv[k2] >= 1)) {
+    if (!working && bizOpen(s) && rng.chance(1 / 420) && ["refrescos", "sabritas", "galletas"].some((k) => s.inv[k] >= 1)) {
       const got = buySnack(s, rng, e0.name);
       if (got) {
         setAct(s, id, "snack", 3, "Compra en estante", "\u{1F964}", "snacks");
@@ -3155,9 +3169,9 @@ function personalLife(s, t, rng, lunch) {
       log(s, `${list(ps.map((p) => EMP[p].name))} - Jugando Xbox`, null, "social");
     } else if (s.xbox.players.length && s.xbox.players.length < 4 && gamers.length && rng.chance(0.02)) {
       const p = rng.pick(gamers);
-      const k2 = s.xbox.players.length;
+      const k = s.xbox.players.length;
       s.xbox.players.push(p);
-      setAct(s, p, "xbox", s.xbox.until - s.minute, "Jugando Xbox", "\u{1F3AE}", "xbox:" + k2);
+      setAct(s, p, "xbox", s.xbox.until - s.minute, "Jugando Xbox", "\u{1F3AE}", "xbox:" + k);
       log(s, `${EMP[p].name} - Se uni\xF3 al Xbox`, null, "social");
     }
   }
@@ -3206,9 +3220,9 @@ function lunchLife(s, t, rng) {
       log(s, `${list(ps.map((p) => EMP[p].name))} - Jugando Xbox`, null, "social");
     } else if (s.xbox.players.length && s.xbox.players.length < 4 && want.length) {
       const p = want[0];
-      const k2 = s.xbox.players.length;
+      const k = s.xbox.players.length;
       s.xbox.players.push(p);
-      setAct(s, p, "xbox", s.xbox.until - s.minute, "Jugando Xbox", "\u{1F3AE}", "xbox:" + k2);
+      setAct(s, p, "xbox", s.xbox.until - s.minute, "Jugando Xbox", "\u{1F3AE}", "xbox:" + k);
       log(s, `${EMP[p].name} - Se uni\xF3 al Xbox`, null, "social");
     }
   }
@@ -3380,7 +3394,7 @@ function calendar(s, t, rng) {
   }
   if ((t.day === 15 || t.day === t.lastDay) && mod === 18 * 60) payroll(s);
 }
-var rFijo = (s, k2) => makeRng(hash32((s.seed ^ 6233101) >>> 0, s.minute * 7 + k2 >>> 0));
+var rFijo = (s, k) => makeRng(hash32((s.seed ^ 6233101) >>> 0, s.minute * 7 + k >>> 0));
 var diaHabil = (t, d) => t.day === d && t.dow !== 0 || t.day === d + 1 && t.dow === 1;
 var MANTTO_TEC = [["m1", "Prensa Offset 4 colores"], ["m4", "Plotter ecosolvente y de corte"], ["m7", "Guillotina industrial"]];
 function gastosFijos(s, t) {
@@ -3475,9 +3489,9 @@ function customers(s, t, rng, lunch, fx2) {
   const cog0 = cogsOf(s, "mostrador");
   const kinds = [rng.weighted([["bn", 36], ["color", 18], ["engargolado", 9], ["enmicado", 7], ["escaneo", 6], ["tesis", 3], ["pap", 15], ["tarjetas", 3], ["lona", 3]])];
   if (rng.chance(0.2)) kinds.push(rng.weighted([["bn", 30], ["color", 20], ["pap", 50]]));
-  for (const k2 of kinds) {
-    if (k2 === "bn" || k2 === "engargolado") {
-      let n2 = k2 === "engargolado" ? rng.int(30, 180) : rng.int(5, 120);
+  for (const k of kinds) {
+    if (k === "bn" || k === "engargolado") {
+      let n2 = k === "engargolado" ? rng.int(30, 180) : rng.int(5, 120);
       if (s.inv.bond < 1 || s.inv.toner_bn <= 0) {
         items.push("(sin copias: falta papel/t\xF3ner)");
         continue;
@@ -3489,13 +3503,13 @@ function customers(s, t, rng, lunch, fx2) {
       total += money(n2 * p);
       items.push(`${n2} copias B/N`);
       ricoh += n2;
-      if (k2 === "engargolado" && s.inv.engargolado >= 1) {
+      if (k === "engargolado" && s.inv.engargolado >= 1) {
         take(s, "engargolado", 1, rng);
         if ((s.inv.aros || 0) >= 1) take(s, "aros", 1, rng);
         total += rng.money(25, 65);
         items.push("1 engargolado");
       }
-    } else if (k2 === "color") {
+    } else if (k === "color") {
       let n2 = rng.int(1, 20);
       if (s.inv.bond < 1 || s.inv.toner_color <= 0) {
         items.push("(sin t\xF3ner color)");
@@ -3506,7 +3520,7 @@ function customers(s, t, rng, lunch, fx2) {
       take(s, "toner_color", n2 * 0.02, rng);
       total += n2 * rng.pick([5, 6, 8, 10, 12, 15]);
       items.push(`${n2} impresiones l\xE1ser a color`);
-    } else if (k2 === "enmicado") {
+    } else if (k === "enmicado") {
       const n2 = rng.int(1, 4);
       if (s.inv.micas < n2 * 2) {
         items.push("(sin micas)");
@@ -3515,11 +3529,11 @@ function customers(s, t, rng, lunch, fx2) {
       take(s, "micas", n2 * 2, rng);
       total += n2 * rng.money(15, 40);
       items.push(`${n2} enmicado${n2 > 1 ? "s" : ""}`);
-    } else if (k2 === "escaneo") {
+    } else if (k === "escaneo") {
       const n2 = rng.int(1, 10);
       total += n2 * rng.pick([5, 8, 10]);
       items.push(`${n2} escaneo${n2 > 1 ? "s" : ""}`);
-    } else if (k2 === "tesis") {
+    } else if (k === "tesis") {
       const amt = rng.money(250, 600);
       total += amt;
       items.push("impresi\xF3n de tesis empastada");
@@ -3530,7 +3544,7 @@ function customers(s, t, rng, lunch, fx2) {
         due: s.minute + 1440,
         steps: [{ m: "m3", min: 15, need: { bond: 180, toner_bn: 0.5 } }, { m: "m9", min: 25, need: { engargolado: 1 } }]
       });
-    } else if (k2 === "pap") {
+    } else if (k === "pap") {
       const o = rng.pick([["plumas", 10, 15, "pluma", 3], ["folders", 8, 12, "folder", 5], ["sobres", 5, 8, "sobre", 10], ["cintas", 25, 35, "cinta", 1]]);
       let n2 = rng.int(1, o[4]);
       if (s.inv[o[0]] < 1) {
@@ -3541,12 +3555,12 @@ function customers(s, t, rng, lunch, fx2) {
       take(s, o[0], n2, rng);
       total += money(n2 * rng.money(o[1], o[2]));
       items.push(`${n2} ${o[3]}${n2 > 1 ? "s" : ""}`);
-    } else if (k2 === "tarjetas") {
+    } else if (k === "tarjetas") {
       const def = COMERCIAL.tarjetas(rng, 0);
       total += def.unit;
       items.push("1 millar de tarjetas de presentaci\xF3n");
       newJob(s, { client: who, product: "tarjetas de presentaci\xF3n", qty: 1, due: s.minute + rng.int(1, 2) * 1440, steps: def.steps });
-    } else if (k2 === "lona") {
+    } else if (k === "lona") {
       const m2 = rng.int(1, 4);
       total += m2 * rng.money(110, 180);
       items.push(`lona impresa de ${m2} m\xB2`);
@@ -3927,11 +3941,11 @@ function adminDeleteLog(s, idx) {
   if (e.hv && side === "ing") ventaEstado(s, e.hv, "Anulada (registro borrado por el Host)", { anulada: true });
   if (s.dayLedger && typeof s.dayLedger.cash0 === "number" && e.m < s.dayLedger.from) s.dayLedger.cash0 = money(s.dayLedger.cash0 - e.amt);
   if (s.lastSummary && typeof s.lastSummary.cash0 === "number" && e.m < s.lastSummary.from) s.lastSummary.cash0 = money(s.lastSummary.cash0 - e.amt);
-  const dec = (o, k2, v) => {
+  const dec = (o, k, v) => {
     if (o) {
-      const n = money((o[k2] || 0) - v);
-      if (Math.abs(n) < 0.01) delete o[k2];
-      else o[k2] = n;
+      const n = money((o[k] || 0) - v);
+      if (Math.abs(n) < 0.01) delete o[k];
+      else o[k] = n;
     }
   };
   dec(s.totals[side], cat, amt);
@@ -3999,10 +4013,10 @@ function finBreak(p) {
   const ing = p.ing || {}, egr = p.egr || {}, cogs = p.cogs || null;
   const sum = (o) => Object.values(o || {}).reduce((x, y) => x + y, 0);
   const bruta = money(sum(ing));
-  const rub = RUBROS.map(([k2, name, cats]) => {
+  const rub = RUBROS.map(([k, name, cats]) => {
     const b = money(cats.reduce((x, c) => x + (ing[c] || 0), 0));
-    const m = cogs ? money(cogs[k2] || 0) : 0;
-    return { k: k2, name, bruta: b, mat: m, neta: money(b - m) };
+    const m = cogs ? money(cogs[k] || 0) : 0;
+    return { k, name, bruta: b, mat: m, neta: money(b - m) };
   });
   const otros = money(bruta - rub.reduce((x, r2) => x + r2.bruta, 0));
   const matTot = cogs ? money(sum(cogs)) : 0;
@@ -4019,14 +4033,14 @@ function dayTotals(s) {
 function adminSetCfg(s, patch) {
   ensureState(s);
   const changed = [];
-  for (const [k2, v0] of Object.entries(patch || {})) {
-    if (!(k2 in CFG_DEFAULT)) continue;
+  for (const [k, v0] of Object.entries(patch || {})) {
+    if (!(k in CFG_DEFAULT)) continue;
     let v = Number(v0);
     if (!isFinite(v) || v < 0) continue;
-    v = k2 === "mostrador" || k2 === "proyectos" ? Math.round(clamp(v, 0.25, 4) * 100) / 100 : money(v);
-    if (s.cfg[k2] !== v) {
-      s.cfg[k2] = v;
-      changed.push(k2);
+    v = k === "mostrador" || k === "proyectos" ? Math.round(clamp(v, 0.25, 4) * 100) / 100 : money(v);
+    if (s.cfg[k] !== v) {
+      s.cfg[k] = v;
+      changed.push(k);
     }
   }
   if (s.cfg.cfeMax < s.cfg.cfeMin) s.cfg.cfeMax = s.cfg.cfeMin;
@@ -4058,7 +4072,7 @@ var MAX_SNAPS = 21;
 function serialize(s) {
   const c = { ...s };
   delete c._dirty;
-  return JSON.stringify(c, (k2, v) => k2 === "_used" ? void 0 : v);
+  return JSON.stringify(c, (k, v) => k === "_used" ? void 0 : v);
 }
 function snapshotOf(s) {
   const c = JSON.parse(serialize(s));
@@ -4137,7 +4151,7 @@ var LocalStore = class {
     return o;
   }
   dropAfter(minute) {
-    for (const [k2, raw] of Object.entries(this.snaps)) if (JSON.parse(raw).minute > minute) delete this.snaps[k2];
+    for (const [k, raw] of Object.entries(this.snaps)) if (JSON.parse(raw).minute > minute) delete this.snaps[k];
     this._snapDirty = true;
     this.flushSnaps();
   }
@@ -4170,7 +4184,7 @@ import { getDatabase, ref, onValue, set, update, get, onDisconnect, query, order
 var app = initializeApp(CONFIG.FIREBASE);
 var db = getDatabase(app);
 var P = CONFIG.DB_PATH;
-var r = (k2) => ref(db, k2 ? `${P}/${k2}` : P);
+var r = (k) => ref(db, k ? `${P}/${k}` : P);
 var VIEW_NODES = ["reloj", "caja", "multiplicador", "inventario", "empleados", "maquinas", "dia", "finanzas", "reabasto", "bitacora", "fx", "version", "tachados"];
 var JSON_NODES = /* @__PURE__ */ new Set(["empleados", "maquinas", "dia", "finanzas", "reabasto", "fx"]);
 var LOG_KEEP = 300;
@@ -4183,17 +4197,17 @@ var cloud = {
       this.connected = !!s.val();
       cb("_conn", this.connected);
     });
-    for (const k2 of VIEW_NODES) {
-      onValue(r(k2), (snap) => {
+    for (const k of VIEW_NODES) {
+      onValue(r(k), (snap) => {
         let v = snap.val();
-        if (JSON_NODES.has(k2) && typeof v === "string") {
+        if (JSON_NODES.has(k) && typeof v === "string") {
           try {
             v = JSON.parse(v);
           } catch {
             v = null;
           }
         }
-        cb(k2, v);
+        cb(k, v);
       });
     }
   },
@@ -4208,7 +4222,7 @@ var cloud = {
   /** Escritura atómica multi-ruta bajo /partida. Valores objeto de nodos JSON se serializan. */
   write(patch) {
     const out = {};
-    for (const [k2, v] of Object.entries(patch)) out[k2] = JSON_NODES.has(k2) && v !== null && typeof v !== "string" ? JSON.stringify(v) : v;
+    for (const [k, v] of Object.entries(patch)) out[k] = JSON_NODES.has(k) && v !== null && typeof v !== "string" ? JSON.stringify(v) : v;
     return update(r(), out);
   },
   /** Historial de ventas: escucha las últimas `limit` ventas. Devuelve la función para dejar de escuchar. */
@@ -4509,7 +4523,7 @@ function posterTexture(band, i) {
     lines.push(cur.trim());
     const fs = lines.length > 2 ? 30 : 38;
     g.font = `900 ${fs}px Inter, Arial`;
-    lines.forEach((ln, k2) => g.fillText(ln, w / 2, h * 0.72 + (k2 - (lines.length - 1) / 2) * (fs + 4)));
+    lines.forEach((ln, k) => g.fillText(ln, w / 2, h * 0.72 + (k - (lines.length - 1) / 2) * (fs + 4)));
     g.font = "700 15px Inter, Arial";
     g.fillStyle = pal[1];
     g.fillText("TOUR 2026 \xB7 CDMX", w / 2, h * 0.92);
@@ -5113,17 +5127,17 @@ function createScene(container) {
   posterAt(1, -22.02, 2.1, 8.6, Math.PI / 2);
   posterAt(2, -17.6, 1.25, 6.07, 0);
   posterAt(3, -14.4, 1.25, 6.07, 0);
-  [-20.2, -0.9, 2].forEach((x, k2) => posterAt(4 + k2, x, 1.9, -15.04, 0));
+  [-20.2, -0.9, 2].forEach((x, k) => posterAt(4 + k, x, 1.9, -15.04, 0));
   posterAt(7, -22.02, 2, -6.6, Math.PI / 2);
   posterAt(8, -22.02, 2, -8.1, Math.PI / 2);
   const POT = new THREE.CylinderGeometry(0.26, 0.2, 0.5, 14);
   const LEAF = new THREE.IcosahedronGeometry(0.34, 1);
   const potMat = mat(11817737, { roughness: 0.85 });
   const leafMats = [mat(1409085, { roughness: 0.85 }), mat(2270042, { roughness: 0.85 }), mat(1467700, { roughness: 0.85 })];
-  for (const [x, z, k2] of [[-21.4, 6.1, 1], [-9.5, 14.4, 0.9], [2.7, 14.4, 1.1], [10.7, 14.4, 1], [21.5, -3.6, 0.9], [-21.5, -14.4, 1.2], [3.4, -14.4, 1]]) {
+  for (const [x, z, k] of [[-21.4, 6.1, 1], [-9.5, 14.4, 0.9], [2.7, 14.4, 1.1], [10.7, 14.4, 1], [21.5, -3.6, 0.9], [-21.5, -14.4, 1.2], [3.4, -14.4, 1]]) {
     const g = new THREE.Group();
     g.position.set(x, 0, z);
-    g.scale.setScalar(k2);
+    g.scale.setScalar(k);
     const pot = new THREE.Mesh(POT, potMat);
     pot.position.y = 0.25;
     pot.castShadow = true;
@@ -5159,14 +5173,14 @@ function createScene(container) {
     for (const x of [-1.4, 1.4]) for (const z of [-0.35, 0.35]) g.add(box(0.07, 2.6, 0.07, 16347926, x, 0, z));
     for (let s = 0; s < 3; s++) g.add(box(2.9, 0.05, 0.8, 1920728, 0, 0.2 + s * 0.85, 0));
     const items = [];
-    for (let s = 0; s < 3; s++) for (let k2 = 0; k2 < 5; k2++) {
+    for (let s = 0; s < 3; s++) for (let k = 0; k < 5; k++) {
       let m;
       if (rd.roll) {
-        m = cyl(0.14, 0.7, k2 % 2 ? 15857145 : 13358561, -1.12 + k2 * 0.56, 0.25 + s * 0.85, 0, 12);
+        m = cyl(0.14, 0.7, k % 2 ? 15857145 : 13358561, -1.12 + k * 0.56, 0.25 + s * 0.85, 0, 12);
         m.rotation.x = Math.PI / 2;
         m.position.y += 0.14;
-      } else if (rd.can) m = cyl(0.16, 0.35, [44783, 15466636, 16773632, 2236962, 8141549][k2], -1.12 + k2 * 0.56, 0.25 + s * 0.85, 0, 12);
-      else m = rbox(0.48, 0.42, 0.6, k2 % 2 ? rd.color : new THREE.Color(rd.color).multiplyScalar(0.85).getHex(), -1.12 + k2 * 0.56, 0.25 + s * 0.85, 0, void 0, 0.03);
+      } else if (rd.can) m = cyl(0.16, 0.35, [44783, 15466636, 16773632, 2236962, 8141549][k], -1.12 + k * 0.56, 0.25 + s * 0.85, 0, 12);
+      else m = rbox(0.48, 0.42, 0.6, k % 2 ? rd.color : new THREE.Color(rd.color).multiplyScalar(0.85).getHex(), -1.12 + k * 0.56, 0.25 + s * 0.85, 0, void 0, 0.03);
       g.add(m);
       items.push(m);
     }
@@ -5178,8 +5192,8 @@ function createScene(container) {
     const tape = mat(14071946);
     for (const [px, pz] of [[5.95, -14.4], [10.05, -14.4]]) {
       scene2.add(box(0.95, 0.12, 0.95, 10119999, px, 0, pz));
-      for (let l = 0; l < 3; l++) for (let k2 = 0; k2 < 2; k2++) {
-        const b = rbox(0.42, 0.34, 0.84, [13148266, 12160858, 13806456][(l + k2) % 3], px - 0.22 + k2 * 0.44, 0.12 + l * 0.35, pz, void 0, 0.02);
+      for (let l = 0; l < 3; l++) for (let k = 0; k < 2; k++) {
+        const b = rbox(0.42, 0.34, 0.84, [13148266, 12160858, 13806456][(l + k) % 3], px - 0.22 + k * 0.44, 0.12 + l * 0.35, pz, void 0, 0.02);
         const t = new THREE.Mesh(new THREE.BoxGeometry(0.43, 0.012, 0.12), tape);
         t.position.set(0, 0.17, 0);
         b.add(t);
@@ -5345,7 +5359,7 @@ function createScene(container) {
   function spotFor(id, e, P2) {
     const loc = e.loc;
     const [base, idxS] = String(e.actSpot || "").split(":");
-    const k2 = +idxS || 0;
+    const k = +idxS || 0;
     switch (loc) {
       case "away":
       case "calle":
@@ -5359,7 +5373,7 @@ function createScene(container) {
       case "desayuno":
         return SEATS[(P2.idx + 3) % SEATS.length];
       case "xbox":
-        return XBOX_SEATS[k2 % 4];
+        return XBOX_SEATS[k % 4];
       case "bano":
         return SPOTS.bath;
       case "banoWait":
@@ -5370,7 +5384,7 @@ function createScene(container) {
         return SPOTS.snacks.clone().add(V(P2.idx % 3 * 0.45, P2.idx % 2 * 0.5));
       case "platica": {
         const c = SPOTS[base] || SPOTS.chat_plant;
-        const a = k2 / 3 * Math.PI * 2;
+        const a = k / 3 * Math.PI * 2;
         return c.clone().add(V(Math.cos(a) * 0.75, Math.sin(a) * 0.75));
       }
       case "cel":
@@ -5547,8 +5561,8 @@ ${job.product} de ${job.client}` : ""}`;
       pr.pl.material.emissive.setHex(on ? 2278750 : 0);
     });
     const sl = [state.inv.sabritas / 60, state.inv.galletas / 48, state.inv.refrescos / 48];
-    snackMeshes.forEach((m, k2) => {
-      m.visible = k2 % 4 / 4 < sl[Math.floor(k2 / 4)];
+    snackMeshes.forEach((m, k) => {
+      m.visible = k % 4 / 4 < sl[Math.floor(k / 4)];
     });
     const byRack = racks.map(() => []);
     for (const it of INVENTORY) byRack[it.rack].push(Math.min(1, (state.inv[it.id] || 0) / it.lot));
@@ -5557,8 +5571,8 @@ ${job.product} de ${job.client}` : ""}`;
       const avg = byRack[r2].reduce((a, b) => a + b, 0) / byRack[r2].length;
       sumAll += avg;
       const n = Math.round(avg * items.length);
-      items.forEach((m, k2) => {
-        m.visible = k2 < n;
+      items.forEach((m, k) => {
+        m.visible = k < n;
       });
     });
     const whTxt = "";
@@ -5657,9 +5671,9 @@ ${job.product} de ${job.client}` : ""}`;
       const withPhone = act === "cel";
       if (withPhone) P2.a2.rotation.x = -1.25;
       if (act === "xbox" && arrived) {
-        const k2 = Math.sin(tnow * 7 + P2.phase) * 0.12;
-        P2.a1.rotation.x = -1 + k2;
-        P2.a2.rotation.x = -1 - k2;
+        const k = Math.sin(tnow * 7 + P2.phase) * 0.12;
+        P2.a1.rotation.x = -1 + k;
+        P2.a2.rotation.x = -1 - k;
         P2.body.rotation.z = Math.sin(tnow * 1.3 + P2.phase) * 0.05;
       }
       if (act === "desayuno" && arrived) P2.a1.rotation.x = -0.9 + Math.sin(tnow) * 0.2;
@@ -5740,13 +5754,13 @@ ${job.product} de ${job.client}` : ""}`;
       if (f.type !== "customer") continue;
       const C = custPool.find((c) => !c.busy);
       if (!C) return;
-      const k2 = custPool.filter((c) => c.busy && c.stage <= 2).length;
+      const k = custPool.filter((c) => c.busy && c.stage <= 2).length;
       C.busy = true;
       C.stage = 1;
       C.snack = f.snack;
       C.g.visible = true;
       C.g.position.set(-30 + Math.random() * 3, 0, 17.6);
-      const spot = SPOTS.counter_cust.clone().add(V(k2 % 4 * 0.8 - 1.2, Math.floor(k2 / 4) * 0.8));
+      const spot = SPOTS.counter_cust.clone().add(V(k % 4 * 0.8 - 1.2, Math.floor(k / 4) * 0.8));
       C.path = [V(-16, 16.6), V(-16, 15), V(-16, 13.4), spot];
       C.wait = Math.max(2, f.wait * 60 / Math.max(1, rate)) * (rate > 1 ? 1 : 0.25);
     }
@@ -5856,8 +5870,8 @@ var RE = /\p{Extended_Pictographic}️?/gu;
 function tv(str) {
   if (!NO_EMOJI || typeof str !== "string") return str;
   return str.replace(RE, (m) => {
-    const k2 = m.replace("\uFE0F", "");
-    return k2 in MAP ? MAP[k2] : "\u2022";
+    const k = m.replace("\uFE0F", "");
+    return k in MAP ? MAP[k] : "\u2022";
   });
 }
 function installTvFallback(root = document.body) {
@@ -5958,7 +5972,7 @@ function buildView() {
   if (!V2.reloj || !V2.empleados || !V2.maquinas || !V2.dia) return null;
   const r2 = V2.reloj;
   const logObj = V2.bitacora || {};
-  const log2 = Object.keys(logObj).sort().map((k2) => logObj[k2]);
+  const log2 = Object.keys(logObj).sort().map((k) => logObj[k]);
   return {
     v: ENGINE_VERSION,
     minute: r2.minute,
@@ -5986,8 +6000,8 @@ function buildView() {
     log: log2
   };
 }
-function onNode(k2, v) {
-  if (k2 === "_conn") {
+function onNode(k, v) {
+  if (k === "_conn") {
     if (v && role === "host") {
       cloud.hostPresence(myId, myClaim).catch(() => {
       });
@@ -5995,8 +6009,8 @@ function onNode(k2, v) {
     }
     return;
   }
-  V2[k2] = v;
-  if (k2 === "tachados") {
+  V2[k] = v;
+  if (k === "tachados") {
     tachVer++;
     finKey = "";
     renderFin(true);
@@ -6004,7 +6018,7 @@ function onNode(k2, v) {
     renderHV();
     return;
   }
-  if (k2 === "reloj" && v) {
+  if (k === "reloj" && v) {
     hostState = { online: !!v.online, hostAt: v.hostAt || 0, hostId: v.hostId || null, seenAt: Date.now() };
     if (role === "host" && v.hostId && v.hostId !== myId && (v.claimAt || 0) < myClaim) {
       if (pub) pub.relojAt = 0;
@@ -6021,16 +6035,16 @@ function onNode(k2, v) {
   const prevMinute = S && S.minute;
   S = buildView();
   if (!S) return;
-  if (k2 === "reloj") {
+  if (k === "reloj") {
     if (lastRev !== null && S.rev > lastRev) toast("Cambios del Host recibidos");
     if (prevMinute != null && Math.abs(S.minute - prevMinute) > 30) scene.snap();
     lastRev = S.rev;
   }
-  if (k2 === "fx" && v && v.seq !== lastFxSeq) {
+  if (k === "fx" && v && v.seq !== lastFxSeq) {
     if (lastFxSeq !== -1 && Array.isArray(v.list)) scene.pushFx(v.list, S.clock.real ? 1 : S.clock.rate);
     lastFxSeq = v.seq;
   }
-  if (k2 === "bitacora") {
+  if (k === "bitacora") {
     lastLogKey = "";
     if (tab === "log") renderPanel(true);
   }
@@ -6106,7 +6120,7 @@ async function becomeHost() {
   myClaim = Math.max(Date.now(), (rel && rel.claimAt || 0) + 1);
   pub = { nodes: {}, motorAt: 0, logTail: null, at: 0, fx: [], fxSeq: V2.fx && V2.fx.seq || 0 };
   await cloud.hostPresence(myId, myClaim);
-  cloud.write(Object.fromEntries(OBSOLETAS.map((k2) => [k2, null]))).catch(() => {
+  cloud.write(Object.fromEntries(OBSOLETAS.map((k) => [k, null]))).catch(() => {
   });
   S = pick2;
   role = "host";
@@ -6152,11 +6166,11 @@ function publish(force = false, fullLog = false) {
   if (!force && now - pub.at < 1e3) return;
   pub.at = now;
   const patch = {};
-  const put = (k2, v) => {
+  const put = (k, v) => {
     const j = typeof v === "string" ? v : JSON.stringify(v);
-    if (pub.nodes[k2] !== j) {
-      pub.nodes[k2] = j;
-      patch[k2] = typeof v === "object" ? v : v;
+    if (pub.nodes[k] !== j) {
+      pub.nodes[k] = j;
+      patch[k] = typeof v === "object" ? v : v;
     }
   };
   const reloj = { ...S.clock, minute: S.minute, rev: S.rev, hostId: myId, claimAt: myClaim, online: true };
@@ -6170,9 +6184,9 @@ function publish(force = false, fullLog = false) {
   put("multiplicador", S.clock.real ? 1 : S.clock.rate);
   {
     const prev = pub.inv || (pub.inv = {});
-    for (const [k2, v] of Object.entries(S.inv)) if (prev[k2] !== v) {
-      prev[k2] = v;
-      patch["inventario/" + k2] = v;
+    for (const [k, v] of Object.entries(S.inv)) if (prev[k] !== v) {
+      prev[k] = v;
+      patch["inventario/" + k] = v;
     }
   }
   put("empleados", { emps: S.emps, bath: S.bath, xbox: S.xbox, cots: S.cots });
@@ -6227,22 +6241,22 @@ function publish(force = false, fullLog = false) {
     S.hdNew = [];
     const full = {};
     for (const op of hdOps) {
-      const k2 = op.key;
-      if (!k2) continue;
+      const k = op.key;
+      if (!k) continue;
       if (op.rec) {
-        full[k2] = { rec: JSON.parse(JSON.stringify(op.rec)), idx: { ...op.idx } };
-        patch["historialDiario/" + k2] = full[k2].rec;
-        patch["historialDiarioIndice/" + k2] = full[k2].idx;
-      } else if (full[k2]) {
-        const f = full[k2];
+        full[k] = { rec: JSON.parse(JSON.stringify(op.rec)), idx: { ...op.idx } };
+        patch["historialDiario/" + k] = full[k].rec;
+        patch["historialDiarioIndice/" + k] = full[k].idx;
+      } else if (full[k]) {
+        const f = full[k];
         if (op.anular && f.rec[op.side] && f.rec[op.side][op.anular]) f.rec[op.side][op.anular].anulada = true;
         Object.assign(f.rec, op.set);
         Object.assign(f.idx, op.set);
       } else {
-        if (op.anular) patch[`historialDiario/${k2}/${op.side}/${op.anular}/anulada`] = true;
+        if (op.anular) patch[`historialDiario/${k}/${op.side}/${op.anular}/anulada`] = true;
         for (const [fk, v] of Object.entries(op.set || {})) if (v != null) {
-          patch[`historialDiario/${k2}/${fk}`] = v;
-          patch[`historialDiarioIndice/${k2}/${fk}`] = v;
+          patch[`historialDiario/${k}/${fk}`] = v;
+          patch[`historialDiarioIndice/${k}/${fk}`] = v;
         }
       }
     }
@@ -6284,8 +6298,8 @@ function hostStep(now) {
       if (big && !catching) catching = { from: S.minute, to: target };
       if (catching) catching.to = target;
       fx.length = 0;
-      advance(S, target, { budgetMs: big ? document.hidden ? 400 : 45 : 10, fx, onDayStart: (st, k2) => {
-        store.addSnap(k2, st);
+      advance(S, target, { budgetMs: big ? document.hidden ? 400 : 45 : 10, fx, onDayStart: (st, k) => {
+        store.addSnap(k, st);
       } });
       if (fx.length && !catching) {
         scene.pushFx(fx, S.clock.real ? 1 : S.clock.rate);
@@ -6455,9 +6469,10 @@ function renderHUD(ms) {
 var tab = "log";
 var lastLogKey = "";
 var logFilter = "all";
+var panelShown = "";
 var LOG_FIN = /* @__PURE__ */ new Set(["in", "band", "snack", "out", "big", "food", "merma", "admin"]);
 var LOG_SOC = /* @__PURE__ */ new Set(["social", "people", "lab", "truck"]);
-var logPass = (k2) => logFilter === "all" || (logFilter === "fin" ? LOG_FIN.has(k2) : LOG_SOC.has(k2));
+var logPass = (k) => logFilter === "all" || (logFilter === "fin" ? LOG_FIN.has(k) : LOG_SOC.has(k));
 function renderPanel(force = false) {
   const body = $("#panelBody");
   if (!S) {
@@ -6470,32 +6485,39 @@ function renderPanel(force = false) {
     const key = role + logFilter + S.log.length + ":" + (last && last.m) + ":" + (last && last.txt);
     if (!force && key === lastLogKey) return;
     lastLogKey = key;
-    let html = "";
+    let html2 = "";
     let lastDay = "";
     const canDel = role === "host";
     const rows = [];
     for (let i = S.log.length - 1; i >= 0 && rows.length < 250; i--) if (logPass(S.log[i].k) && !/^Proyecto sin costo/.test(S.log[i].txt || "")) rows.push([S.log[i], i]);
-    if (!rows.length) html = '<div class="text-xs text-slate-500 p-3">Sin movimientos con este filtro todav\xEDa.</div>';
+    if (!rows.length) html2 = '<div class="text-xs text-slate-500 p-3">Sin movimientos con este filtro todav\xEDa.</div>';
     for (const [l, i] of rows) {
       const t = cdmx(l.m * MIN);
       if (t.dayKey !== lastDay) {
         lastDay = t.dayKey;
-        html += `<div class="daysep">${DOW[t.dow]} ${t.day} de ${MES[t.mo - 1]}</div>`;
+        html2 += `<div class="daysep">${DOW[t.dow]} ${t.day} de ${MES[t.mo - 1]}</div>`;
       }
       const amt = typeof l.amt === "number" && l.amt !== 0 ? `<span class="a ${l.amt > 0 ? "up" : "dn"}">${l.amt > 0 ? "+" : "\u2212"}${fmtMXN(Math.abs(l.amt))}</span>` : '<span class="a"></span>';
       const rm = canDel ? `<button class="rm" data-del="${i}" data-m="${l.m}" title="Borrar este registro" aria-label="Borrar registro">${ICON.trash}</button>` : "";
-      html += `<div class="logrow k-${l.k}${mcls(l.amt)}${ccls(l)}${canDel ? " del" : ""}"><span class="t">[${hhmm(t.mod)}]</span><span class="x">${esc(txtPub(l.txt))}</span>${amt}${rm}</div>`;
+      html2 += `<div class="logrow k-${l.k}${mcls(l.amt)}${ccls(l)}${canDel ? " del" : ""}"><span class="t">[${hhmm(t.mod)}]</span><span class="x">${esc(txtPub(l.txt))}</span>${amt}${rm}</div>`;
     }
-    body.innerHTML = html;
+    body.innerHTML = html2;
+    panelShown = "log:";
     return;
   }
   const scrollTop = body.scrollTop;
-  if (tab === "emp") body.innerHTML = empHTML();
-  else if (tab === "mach") body.innerHTML = machHTML();
-  else if (tab === "inv") body.innerHTML = invHTML();
-  else if (tab === "acct") body.innerHTML = acctHTML();
-  else if (tab === "proj") body.innerHTML = projHTML();
-  body.scrollTop = scrollTop;
+  let html;
+  try {
+    html = tab === "emp" ? empHTML() : tab === "mach" ? machHTML() : tab === "inv" ? invHTML() : tab === "acct" ? acctHTML() : tab === "proj" ? projHTML() : "";
+  } catch (err) {
+    console.error("[panel]", tab, err);
+    html = `<div class="text-xs text-rose-300 p-3">No se pudo mostrar esta pesta\xF1a (${esc(String(err && err.message || err))}). Los datos de la partida no se tocaron.</div>`;
+  }
+  if (force || panelShown !== tab + ":" + html) {
+    body.innerHTML = html;
+    panelShown = tab + ":" + html;
+    body.scrollTop = scrollTop;
+  }
 }
 function empHTML() {
   const xb = S.xbox && S.xbox.players && S.xbox.players.length ? `\u{1F3AE} Sala Xbox: ${S.xbox.players.map((id) => EMP[id] ? EMP[id].name : id).join(", ")} - Jugando Xbox` : "\u{1F3AE} Sala Xbox: libre";
@@ -6537,7 +6559,7 @@ function machHTML() {
   (S.lab.printers || []).forEach((w, i) => {
     h += `<div class="flex items-center gap-2 text-xs py-1"><span class="w-24 text-slate-400">Impresora 3D #${i + 1}</span>${w && EMP[w.by] ? `<span class="flex-1">${EMP[w.by].name} - Imprimiendo</span>` : '<span class="text-slate-500">En espera</span>'}</div>`;
   });
-  h += `<div class="mt-3 text-xs text-slate-400">Pedidos y proyectos con sus fechas: pesta\xF1a <b>Proyectos</b>.</div>`;
+  h += `<div class="mt-3 text-xs text-slate-400">Pedidos y proyectos con sus fechas: pesta\xF1a <b>Pedidos</b>.</div>`;
   return h;
 }
 var dayTxt = (m) => {
@@ -6549,31 +6571,38 @@ function projHTML() {
   const host = role === "host";
   const now = S.minute;
   const fecha = (m) => {
+    if (typeof m !== "number" || !isFinite(m)) return "\u2014";
     const t = cdmx(m * MIN);
     return `${DOW[t.dow]} ${t.day} de ${MES[t.mo - 1]}, ${hhmm(t.mod)}`;
   };
-  const orders = Object.values(S.orders || {});
-  h += `<div class="cobrar-box"><div class="cobrar-lbl">Total por Cobrar (Saldos 50% Pendientes)</div><div class="cobrar-val">${fmtMXN(porCobrar(S))} MXN</div><div class="cobrar-sub">${orders.filter((o) => o.st !== "listo").length} en producci\xF3n \xB7 ${orders.filter((o) => o.st === "listo").length} listos, pendientes de entrega</div></div>`;
+  const orders = Object.values(S.orders || {}).filter((o) => o && typeof o === "object");
+  const jobs = (S.jobs || []).filter((j) => j && Array.isArray(j.steps));
   const groups = [];
-  for (const o of orders) groups.push({ o, ref: o.id, client: o.client, kind: o.kind, start: o.start, due: o.due, total: o.total, jobs: S.jobs.filter((j) => j.order === o.id) });
+  for (const o of orders) groups.push({ o, ref: o.id, client: o.client || "Cliente", kind: o.kind, start: o.start, due: o.due, jobs: jobs.filter((j) => j.order === o.id) });
   const loose = {};
-  for (const j of S.jobs) if (!j.order) (loose[j.client + "|" + j.due] = loose[j.client + "|" + j.due] || []).push(j);
-  for (const js of Object.values(loose)) groups.push({ o: null, ref: js.map((j) => j.id).join(","), client: js[0].client, kind: js[0].kind, start: Math.min(...js.map((j) => j.start || j.created)), due: js[0].due, total: null, jobs: js });
-  groups.sort((a, b) => (a.o && a.o.st === "listo" ? 0 : 1) - (b.o && b.o.st === "listo" ? 0 : 1) || a.due - b.due);
-  h += `<div class="font-bold text-sm mb-1">Proyectos activos (${groups.length})</div>`;
-  if (!groups.length) h += '<div class="text-xs text-slate-500">Sin proyectos en cola.</div>';
-  for (const g of groups) {
-    const left = g.jobs.reduce((a, j) => a + j.steps.slice(j.si).reduce((b2, st2) => b2 + Math.max(0, st2.min - st2.done), 0), 0);
+  for (const j of jobs) if (!j.order || !(S.orders || {})[j.order]) (loose[j.client + "|" + j.due] = loose[j.client + "|" + j.due] || []).push(j);
+  for (const js of Object.values(loose)) groups.push({ o: null, ref: js.map((j) => j.id).join(","), client: js[0].client || "Cliente", kind: js[0].kind, start: Math.min(...js.map((j) => j.start || j.created || now)), due: js[0].due, jobs: js });
+  const byDue = (a, b) => (a.due || 0) - (b.due || 0);
+  const listos = groups.filter((g) => g.o && g.o.st === "listo").sort(byDue);
+  const prod = groups.filter((g) => !(g.o && g.o.st === "listo")).sort(byDue);
+  const conAnt = orders.filter((o) => (o.paid || 0) > 0 && money((o.total || 0) - (o.paid || 0)) > 0).length;
+  const hist = (S.entregados || []).filter((e) => e && !e.free);
+  h += `<div class="cobrar-box"><div class="cobrar-lbl">Total por Cobrar (Saldos 50% Pendientes)</div><div class="cobrar-val">${fmtMXN(porCobrar(S))} MXN</div>
+    <div class="ped-cnt"><span class="pc-l">Listos ${listos.length}</span><span class="pc-p">En producci\xF3n ${prod.length}</span><span class="pc-a">Con anticipo ${conAnt}</span><span class="pc-e">Entregados ${hist.length}</span></div></div>`;
+  const card = (g) => {
+    const left = g.jobs.reduce((a, j) => a + j.steps.slice(j.si || 0).reduce((b2, st2) => b2 + Math.max(0, (st2.min || 0) - (st2.done || 0)), 0), 0);
     const listo = !!(g.o && g.o.st === "listo");
     const st = listo ? ["Listo - Pendiente de Entrega", "st-listo"] : ["En Producci\xF3n", "st-prod"];
-    const extra = listo ? g.due <= now ? '<span class="pill bg-amber-500/20 text-amber-300">Se entrega al abrir / en cuanto pase el cliente</span>' : "" : g.start && g.start > now ? '<span class="pill bg-slate-700 text-slate-300">Arranca en m\xE1quina ' + esc(dayTxt(g.start)) + "</span>" : k && k.risk.includes(g.client) ? '<span class="pill bg-rose-500/20 text-rose-300">En riesgo</span>' : "";
+    const extra = listo ? g.due <= now ? '<span class="pill bg-amber-500/20 text-amber-300">Se entrega al abrir / en cuanto pase el cliente</span>' : "" : g.start && g.start > now ? '<span class="pill bg-slate-700 text-slate-300">Arranca en m\xE1quina ' + esc(dayTxt(g.start)) + "</span>" : g.due && g.due < now ? '<span class="pill bg-rose-500/20 text-rose-300">Atrasado</span>' : "";
     const icon = g.kind === "banda" ? "\u{1F3B8}" : g.kind === "periodico" ? "\u{1F4F0}" : "\u{1F4E6}";
     const del = host ? `<button class="rm-proj" data-delorder="${esc(String(g.ref))}" title="Cancelar este pedido" aria-label="Cancelar pedido">${ICON.trash}</button>` : "";
     const b = (attr, l) => `<button class="btn !py-0.5 !px-2 !text-[11px]" ${attr}>${l}</button>`;
     const edit = host ? `<div class="flex flex-wrap gap-1 mt-1">${[["-1440", "\u22121 d\xEDa"], ["-120", "\u22122 h"], ["120", "+2 h"], ["1440", "+1 d\xEDa"]].map(([d, l]) => b(`data-edord="${esc(String(g.ref))}" data-due="${d}"`, `Entrega ${l}`)).join("")}${g.jobs.length ? b(`data-edord="${esc(String(g.ref))}" data-f="0.75"`, "Menos trabajo") + b(`data-edord="${esc(String(g.ref))}" data-f="1.25"`, "M\xE1s trabajo") : ""}${g.o ? b(`data-deliv="${esc(g.ref)}"`, "\u2714 Entregar ahora") : ""}</div>` : "";
     let mny = "";
+    let pay = "";
     if (!g.o) {
       mny = g.kind === "periodico" ? `<div class="mny"><span>Valor Total</span><b>${fmtMXN(5e4)} MXN</b><span>Cobro</span><b class="ok">Contrato mensual <i>Se cobra el d\xEDa 10</i></b></div>` : `<div class="mny"><span>Cobro</span><b class="ok">Pagado en mostrador <i>Cobrado completo al pedirlo</i></b></div>`;
+      pay = '<span class="st-pill st-liq">Pagado</span>';
     } else {
       const tot = g.o.total || 0;
       const paid = Math.min(tot, g.o.paid || 0);
@@ -6582,20 +6611,25 @@ function projHTML() {
       mny = `<div class="mny"><span>Valor Total${g.o.envio > 0 ? " (+ Costo de Env\xEDo)" : ""}</span><b>${fmtMXN(tot)} MXN</b>${env}
         <span>Anticipo Pagado (50%)</span><b class="ok">${fmtMXN(paid)} MXN <i>Pagado</i></b>
         <span>Pago Pendiente (50%)</span><b class="${pend > 0 ? "due" : "ok"}">${fmtMXN(pend)} MXN <i>${pend > 0 ? "Por cobrar en la entrega" : "Liquidado"}</i></b></div>`;
+      pay = pend > 0 ? paid > 0 ? '<span class="st-pill st-ant">Con anticipo \xB7 saldo pendiente</span>' : '<span class="st-pill st-ant">Sin anticipo \xB7 por cobrar</span>' : '<span class="st-pill st-liq">Liquidado</span>';
     }
     const lab = g.o && g.o.lab && !listo ? (S.lab && S.lab.printers || []).find((p) => p && p.by === g.o.lab) : null;
-    const what = lab ? `${esc(g.o.desc || "Pieza 3D")} \xB7 imprimiendo en el Taller 3D (${lab.pct}%)` : g.o && g.o.lab && !listo ? `${esc(g.o.desc || "Pieza 3D")} \xB7 en el Taller 3D` : g.jobs.length ? `${g.jobs.map((j) => esc(j.product)).join(", ")} \xB7 \u2248 ${Math.max(0, Math.round(left / 60 * 2) / 2)} h de m\xE1quina` : `${esc(g.o && g.o.desc || "Trabajo")} \xB7 terminado ${g.o && g.o.readyAt ? fecha(g.o.readyAt) : ""}`;
-    h += `<div class="proj-card ${listo ? "is-listo" : ""}"><div class="flex items-center gap-2"><span>${icon}</span><b class="text-sm flex-1">${esc(g.client)}${g.o && g.o.envio > 0 ? ' <span class="text-[11px] text-sky-300 font-semibold">(+ Costo de Env\xEDo)</span>' : ""}</b>${del}</div>
-      <div class="mt-1 flex flex-wrap gap-1 items-center"><span class="st-pill ${st[1]}">${st[0]}</span>${extra}</div>
-      <div class="text-xs text-slate-300 mt-1">Inicio: <b>${g.start ? fecha(g.start) : "\u2014"}</b><br>Entrega pactada: <b>${fecha(g.due)}</b></div>
-      <div class="text-[11px] text-slate-500 mt-0.5">${what}</div>${mny}${edit}</div>`;
-  }
-  const hist = (S.entregados || []).filter((e) => !e.free).slice(0, 10);
-  h += `<div class="font-bold text-sm mt-3 mb-1">Entregados y Liquidados (recientes)</div>`;
-  if (!hist.length) h += '<div class="text-xs text-slate-500">Todav\xEDa no hay entregas registradas.</div>';
+    const what = lab ? `${esc(g.o.desc || "Pieza 3D")} \xB7 imprimiendo en el Taller 3D (${lab.pct}%)` : g.o && g.o.lab && !listo ? `${esc(g.o.desc || "Pieza 3D")} \xB7 en el Taller 3D` : g.jobs.length ? `${g.jobs.map((j) => esc(j.product)).join(", ")} \xB7 \u2248 ${Math.max(0, Math.round(left / 60 * 2) / 2)} h de m\xE1quina` : listo ? `${esc(g.o && g.o.desc || "Trabajo")} \xB7 terminado ${g.o && g.o.readyAt ? fecha(g.o.readyAt) : ""}` : `${esc(g.o && g.o.desc || "Trabajo")} \xB7 en espera de m\xE1quina`;
+    return `<div class="proj-card ${listo ? "is-listo" : ""}"><div class="flex items-center gap-2"><span>${icon}</span><b class="text-sm flex-1 min-w-0 break-words">${esc(g.client)}${g.o && g.o.envio > 0 ? ' <span class="text-[11px] text-sky-300 font-semibold">(+ Costo de Env\xEDo)</span>' : ""}</b>${del}</div>
+      <div class="mt-1 flex flex-wrap gap-1 items-center"><span class="st-pill ${st[1]}">${st[0]}</span>${pay}${extra}</div>
+      <div class="text-xs text-slate-300 mt-1">Inicio: <b>${fecha(g.start)}</b><br>Entrega pactada: <b>${fecha(g.due)}</b></div>
+      <div class="text-[11px] text-slate-500 mt-0.5 break-words">${what}</div>${mny}${edit}</div>`;
+  };
+  h += `<div class="ped-h">Listos \xB7 pendientes de entrega <span>${listos.length}</span></div>`;
+  h += listos.length ? listos.map(card).join("") : '<div class="ped-empty">Ning\xFAn pedido terminado esperando entrega.</div>';
+  h += `<div class="ped-h">En producci\xF3n <span>${prod.length}</span></div>`;
+  h += prod.length ? prod.map(card).join("") : '<div class="ped-empty">Sin pedidos en producci\xF3n.</div>';
+  h += `<div class="ped-h">Entregados y liquidados <span>${hist.length}</span></div>`;
+  if (!hist.length) h += '<div class="ped-empty">Todav\xEDa no hay entregas registradas.</div>';
   for (const e of hist) {
-    h += `<div class="proj-done"><div class="flex items-center gap-2"><span>${e.kind === "banda" ? "\u{1F3B8}" : "\u{1F4E6}"}</span><b class="text-xs flex-1">${esc(e.client)}</b><span class="st-pill ${e.anulado ? "st-anul" : "st-ent"}">${e.anulado ? "Entregado \xB7 cobro anulado" : "Entregado y Liquidado"}</span></div>
-      <div class="text-[11px] text-slate-400 mt-0.5">Entregado ${fecha(e.at)} \xB7 Valor ${fmtMXN(e.total)} MXN${e.envio > 0 ? ` (incluye env\xEDo ${fmtMXN(e.envio)})` : ""} \xB7 Cobro final ${fmtMXN(e.liq || 0)} MXN</div></div>`;
+    h += `<div class="proj-done"><div class="flex items-center gap-2"><span>${e.kind === "banda" ? "\u{1F3B8}" : e.kind === "periodico" ? "\u{1F4F0}" : "\u{1F4E6}"}</span><b class="text-xs flex-1 min-w-0 break-words">${esc(e.client || "Cliente")}</b><span class="st-pill ${e.anulado ? "st-anul" : "st-ent"}">${e.anulado ? "Entregado \xB7 cobro anulado" : "Entregado y Liquidado"}</span></div>
+      ${e.desc ? `<div class="text-[11px] text-slate-300 mt-0.5 break-words">${esc(e.desc)}</div>` : ""}
+      <div class="text-[11px] text-slate-400 mt-0.5">Entregado ${fecha(e.at)} \xB7 Valor ${fmtMXN(e.total || 0)} MXN${e.envio > 0 ? ` (incluye env\xEDo ${fmtMXN(e.envio)})` : ""} \xB7 Anticipo ${fmtMXN(Math.max(0, money((e.paid || 0) - (e.liq || 0))))} \xB7 Cobro final ${fmtMXN(e.liq || 0)} MXN</div></div>`;
   }
   return h;
 }
@@ -6604,23 +6638,34 @@ function dueTxt(m) {
   return `${DOW[t.dow].slice(0, 3)} ${t.day}/${t.mo} ${hhmm(t.mod)}`;
 }
 function invHTML() {
-  const tot = INVENTORY.reduce((a, i) => a + Math.min(1, (S.inv[i.id] || 0) / i.lot), 0) / INVENTORY.length;
-  const pend = Object.keys(S.restock).length;
-  let h = `<div class="text-xs text-slate-400 mb-1">Bodega al ${Math.round(tot * 100)}% \xB7 ${pend} pedido(s) de resurtido en camino. Se resurte solo al llegar al 20%.</div>`;
+  const inv = S.inv || {};
+  const rs = S.restock || {};
+  const used = S.dayLedger && S.dayLedger.mat || {};
+  const tot = INVENTORY.reduce((a, i) => a + Math.min(1, (inv[i.id] || 0) / i.lot), 0) / INVENTORY.length;
+  const pend = Object.keys(rs).length;
+  const bajos = INVENTORY.filter((i) => (inv[i.id] || 0) <= i.min).length;
+  const qtxt = (i, q) => i.unit === "%" ? q.toFixed(1) + "%" : (i.lot <= 20 ? fmtNum(Math.floor(q * 10) / 10, 1) : fmtNum(Math.floor(q))) + " " + i.unit;
+  const utxt = (i, q) => {
+    if (i.unit === "%") return q.toFixed(2) + "%";
+    const r2 = Math.round(q * 100) / 100;
+    return fmtNum(r2, Number.isInteger(r2) ? 0 : r2 < 10 ? 2 : 1) + " " + i.unit;
+  };
+  let h = `<div class="text-xs text-slate-400 mb-1">Bodega al ${Math.round(tot * 100)}% \xB7 ${INVENTORY.length} insumos \xB7 ${bajos ? `<span class="text-rose-300">${bajos} bajo el m\xEDnimo</span> \xB7 ` : ""}${pend} pedido(s) de resurtido en camino. Se resurte solo al llegar al 20%. \xABUsado hoy\xBB se actualiza en vivo.</div>`;
   let cat = "";
   for (const i of INVENTORY) {
     if (i.cat !== cat) {
       cat = i.cat;
       h += `<div class="daysep">${cat}</div>`;
     }
-    const q = S.inv[i.id] || 0;
-    const pct = Math.min(100, q / i.lot * 100);
+    const q = inv[i.id] || 0;
+    const pct = Math.max(0, Math.min(100, q / i.lot * 100));
     const low = q <= i.min;
     const col = low ? "#ef4444" : pct < 30 ? "#f59e0b" : "#22c55e";
-    const r2 = S.restock[i.id];
-    h += `<div class="py-1.5"><div class="flex text-xs"><span class="flex-1">${i.name}</span><span class="font-mono">${i.unit === "%" ? q.toFixed(1) + "%" : (i.lot <= 20 ? fmtNum(Math.floor(q * 10) / 10, 1) : fmtNum(Math.floor(q))) + " " + i.unit}</span></div>
+    const r2 = rs[i.id];
+    const u = used[i.id] || 0;
+    h += `<div class="py-1.5"><div class="flex gap-2 text-xs"><span class="flex-1 min-w-0">${i.name}</span><span class="font-mono whitespace-nowrap">${qtxt(i, q)}</span></div>
       <div class="bar mt-1 relative"><i style="width:${pct}%;background:${col}"></i></div>
-      <div class="text-[10px] text-slate-500 mt-0.5">${low && !r2 ? '<span class="text-rose-300">\u26A0 bajo el m\xEDnimo \xB7 </span>' : ""}M\xEDnimo: ${i.unit === "%" ? i.min + "%" : fmtNum(i.min, i.lot <= 20 ? 1 : 0) + " " + i.unit} \xB7 Lote: ${fmtNum(i.lot)} ${i.unit} \xB7 ${fmtMXN(money(i.lot * i.unitCost))} \xB7 ${i.prov}${r2 ? ` \xB7 <span class="text-sky-300">\u{1F69A} en camino (${r2.by === "timo" ? "Timo" : "proveedor"}, llega ${dueTxt(r2.eta)})</span>` : ""}</div></div>`;
+      <div class="text-[10px] text-slate-500 mt-0.5">${low && !r2 ? '<span class="text-rose-300">\u26A0 bajo el m\xEDnimo \xB7 </span>' : ""}${u > 0 ? `<span class="text-amber-300">Usado hoy: ${utxt(i, u)} (${fmtMXN(money(u * i.unitCost))})</span> \xB7 ` : ""}M\xEDnimo: ${i.unit === "%" ? i.min + "%" : fmtNum(i.min, i.lot <= 20 ? 1 : 0) + " " + i.unit} \xB7 Lote: ${fmtNum(i.lot)} ${i.unit} \xB7 ${fmtMXN(money(i.lot * i.unitCost))} \xB7 ${i.prov}${r2 ? ` \xB7 <span class="text-sky-300">\u{1F69A} en camino (${r2.by === "timo" ? "Timo" : "proveedor"}, llega ${dueTxt(r2.eta)})</span>` : ""}</div></div>`;
   }
   return h;
 }
@@ -6684,12 +6729,12 @@ var sgn = (v) => `${v < 0 ? "\u2212" : ""}${fmtMXN(Math.abs(v))}`;
 function finBlocksHTML(p, { extra = "" } = {}) {
   const f = finBreak(p);
   const egr = p.egr || {};
+  const netRub = money(f.rub.reduce((x, r2) => x + r2.neta, 0) + f.otros);
   let h = '<div class="fl-blk"><div class="fl-h"><span>Bloque 1</span>Ingresos (Bruto vs. Neto)</div>';
-  for (const r2 of f.rub) h += `<div class="fl-line fl-in"><span class="fl-c">${ING_LBL[r2.k] || esc(r2.name)}</span><span class="fl-v">Bruto: <b>${fmtMXN(r2.bruta)}</b></span><span class="fl-v">Neto: <b class="${r2.neta < 0 ? "ge" : ""}">${f.baseCaja ? "\u2014" : fmtMXN(r2.neta)}</b></span></div>`;
-  if (f.otros) h += `<div class="fl-line fl-in"><span class="fl-c">Otros ingresos (Host / ajustes)</span><span class="fl-v">Bruto: <b>${fmtMXN(f.otros)}</b></span><span class="fl-v">Neto: <b>${fmtMXN(f.otros)}</b></span></div>`;
-  if (!f.baseCaja && f.matGen) h += `<div class="fl-line fl-out"><span class="fl-c">Insumos generales (empaque, limpieza, cocina)</span><span class="fl-v">Bruto: <b>\u2014</b></span><span class="fl-v">Neto: <b>${sgn(-f.matGen)}</b></span></div>`;
-  h += `<div class="fl-line fl-in fl-tot2"><span class="fl-c">Total de ingresos</span><span class="fl-v">Bruto: <b>${fmtMXN(f.bruta)}</b></span><span class="fl-v">Neto: <b>${f.baseCaja ? "\u2014" : sgn(money(f.bruta - f.costoMat))}</b></span></div>`;
-  h += `<div class="fl-note">Neto = bruto menos el material de bodega que se us\xF3 para producir esas ventas.${f.baseCaja ? " En este periodo no hay registro de material por rubro (versi\xF3n anterior)." : ""}</div></div>`;
+  for (const r2 of f.rub) h += `<div class="fl-line fl-in"><span class="fl-c">${ING_LBL[r2.k] || esc(r2.name)}</span><span class="fl-v">Bruto: <b>${fmtMXN(r2.bruta)}</b></span><span class="fl-v">Neto: <b class="${r2.neta < 0 ? "ge" : "gi"}">${f.baseCaja ? "\u2014" : sgn(r2.neta)}</b></span></div>`;
+  if (f.otros) h += `<div class="fl-line fl-in"><span class="fl-c">Otros ingresos (Host / ajustes)</span><span class="fl-v">Bruto: <b>${sgn(f.otros)}</b></span><span class="fl-v">Neto: <b class="${f.otros < 0 ? "ge" : "gi"}">${sgn(f.otros)}</b></span></div>`;
+  h += `<div class="fl-line fl-in fl-tot2"><span class="fl-c">Total de ingresos</span><span class="fl-v">Bruto: <b>${fmtMXN(f.bruta)}</b></span><span class="fl-v">Neto: <b class="${netRub < 0 ? "ge" : "gi"}">${f.baseCaja ? "\u2014" : sgn(netRub)}</b></span></div>`;
+  h += `<div class="fl-note">Bruto = lo cobrado. Neto = bruto menos el material de bodega que se us\xF3 para producir esas mismas ventas.${f.baseCaja ? " En este periodo no hay registro de material por rubro (versi\xF3n anterior)." : ""}</div></div>`;
   h += '<div class="fl-blk"><div class="fl-h"><span>Bloque 2</span>Gastos detallados</div>';
   const known = /* @__PURE__ */ new Set();
   for (const [name, cats] of GASTO_BLOQ) {
@@ -6700,14 +6745,20 @@ function finBlocksHTML(p, { extra = "" } = {}) {
   }
   for (const [c, v] of Object.entries(egr)) if (!known.has(c) && v) h += `<div class="fl-line fl-g fl-out"><span class="fl-c">${esc(EGR_CATS[c] || c)}</span><span class="fl-v"><b>\u2212${fmtMXN(v)}</b></span></div>`;
   h += `<div class="fl-line fl-g fl-out fl-tot2"><span class="fl-c">Total de gastos pagados</span><span class="fl-v"><b>\u2212${fmtMXN(f.egrTot)}</b></span></div>`;
-  h += `<div class="fl-line fl-g fl-info"><span class="fl-c">Costo de insumos de bodega usados en producci\xF3n${f.baseCaja ? " (base caja: compras del periodo)" : p.insumosPre ? " (incluye compras previas)" : ""}<small>Informativo: es el material que sali\xF3 de Bodega; se resta en el Neto, no es un pago extra.</small></span><span class="fl-v"><b>${fmtMXN(f.costoMat)}</b></span></div></div>`;
+  h += `<div class="fl-sub">Costo de material (no es un pago extra: se descuenta para la Ganancia Neta)</div>`;
+  if (!f.baseCaja) {
+    h += `<div class="fl-line fl-g fl-info"><span class="fl-c">Material usado en las ventas<small>Ya restado en la columna Neto del Bloque 1.</small></span><span class="fl-v"><b>${fmtMXN(money(f.matTot - f.matGen))}</b></span></div>`;
+    h += `<div class="fl-line fl-g fl-info"><span class="fl-c">Insumos generales (empaque, limpieza, cocina)<small>Material de operaci\xF3n que no se liga a una venta.</small></span><span class="fl-v"><b>${fmtMXN(f.matGen)}</b></span></div>`;
+    if (p.insumosPre) h += `<div class="fl-line fl-g fl-info"><span class="fl-c">Compras previas de insumos<small>Inventario comprado antes del registro por rubro.</small></span><span class="fl-v"><b>${fmtMXN(p.insumosPre)}</b></span></div>`;
+  }
+  h += `<div class="fl-line fl-g fl-info fl-tot2"><span class="fl-c">Costo total de material${f.baseCaja ? " (base caja: compras del periodo)" : ""}</span><span class="fl-v"><b>${fmtMXN(f.costoMat)}</b></span></div></div>`;
   const saldo = money(f.bruta - f.egrTot);
-  h += `<div class="fl-blk"><div class="fl-h"><span>Bloque 3</span>Totales: el balance final</div><div class="fl-big">
-    <div><span>Total de Ingresos</span><b class="gi">${fmtMXN(f.bruta)} MXN</b></div>
-    <div><span>Total de Gastos</span><b class="ge">\u2212${fmtMXN(f.egrTot)} MXN</b></div>
-    <div><span>Saldo (Ingresos \u2212 Gastos)</span><b class="${saldo < 0 ? "ge" : "gi"}">${sgn(saldo)} MXN</b></div>
+  h += `<div class="fl-blk"><div class="fl-h"><span>Bloque 3</span>Totales: Ganancia Bruta vs. Ganancia Neta</div><div class="fl-big c3">
+    <div><span>Ganancia Bruta (total de ingresos)</span><b class="gi">${fmtMXN(f.bruta)} MXN</b></div>
+    <div><span>Costo de material usado</span><b class="ge">\u2212${fmtMXN(f.costoMat)} MXN</b></div>
+    <div><span>Gastos operativos (sin compras de bodega)</span><b class="ge">\u2212${fmtMXN(f.opex)} MXN</b></div>
     <div class="fl-main"><span>Ganancia Neta Total</span><b class="${f.neta < 0 ? "ge" : "gi"}">${sgn(f.neta)} MXN</b></div></div>
-    <div class="fl-note">Ganancia Neta Total = Ingresos \u2212 material usado (${fmtMXN(f.costoMat)}) \u2212 gastos operativos (${fmtMXN(f.opex)}). Las compras de bodega se invierten en inventario y cuentan cuando el material se usa, por eso el Saldo y la Ganancia Neta pueden ser distintos.</div>${extra}</div>`;
+    <div class="fl-note">Ganancia Neta = Ganancia Bruta \u2212 material usado \u2212 gastos operativos. Flujo de caja del periodo (ingresos \u2212 todos los gastos pagados, incluidas compras de bodega): <b class="${saldo < 0 ? "ge" : "gi"}">${sgn(saldo)} MXN</b>. Las compras de bodega se invierten en inventario y cuentan cuando el material se usa, por eso el flujo de caja y la Ganancia Neta pueden ser distintos.</div>${extra}</div>`;
   return h;
 }
 function finContentHTML() {
@@ -6718,10 +6769,9 @@ function finContentHTML() {
   let h = finBlocksHTML(p, { extra });
   h += '<div class="fl-blk"><div class="fl-h"><span>Bloque 4</span>Informaci\xF3n adicional</div>';
   if (per.mat) {
-    const items = Object.entries(per.mat).filter(([id, q]) => INV[id] && q > 0).map(([id, q]) => ({ it: INV[id], q, c: q * INV[id].unitCost })).sort((x, y) => y.c - x.c);
-    h += '<div class="fl-sub">Materiales usados hoy</div>';
-    if (!items.length) h += '<div class="fl-empty">Todav\xEDa no se ha usado material en esta jornada.</div>';
-    for (const i of items) h += `<div class="fl-line fl-g"><span class="fl-c">${esc(i.it.name)}<small>${i.it.unit === "%" ? i.q.toFixed(2) + "%" : fmtNum(Math.round(i.q * 100) / 100) + " " + i.it.unit} \xB7 ${(i.q / i.it.lot * 100).toFixed(1)}% del lote</small></span><span class="fl-v"><b>${fmtMXN(money(i.c))}</b></span></div>`;
+    const n = Object.entries(per.mat).filter(([id, q]) => INV[id] && q > 0).length;
+    const c = money(Object.entries(per.mat).reduce((x, [id, q]) => x + (INV[id] && q > 0 ? q * INV[id].unitCost : 0), 0));
+    h += `<div class="fl-line fl-g"><span class="fl-c">Material de bodega usado hoy<small>${n ? `${n} insumos distintos \xB7 el detalle por insumo est\xE1 en la pesta\xF1a Bodega (Usado hoy)` : "Todav\xEDa no se ha usado material en esta jornada."}</small></span><span class="fl-v"><b>${fmtMXN(c)}</b></span></div>`;
   }
   if (per.merma) h += `<div class="fl-line fl-g"><span class="fl-c">Mermas<small>Valor del insumo destruido, ya incluido en el material usado.</small></span><span class="fl-v"><b>${fmtMXN(per.merma)}</b></span></div>`;
   if (per.mes) h += `<div class="fl-sub">Fiscal del mes</div><div class="fl-line fl-g"><span class="fl-c">IVA cobrado</span><span class="fl-v"><b>${fmtMXN(per.mes.ivaC)}</b></span></div><div class="fl-line fl-g"><span class="fl-c">IVA acreditable</span><span class="fl-v"><b>${fmtMXN(per.mes.ivaA)}</b></span></div><div class="fl-line fl-g"><span class="fl-c">Base gravable estimada (ISR)</span><span class="fl-v"><b>${fmtMXN(Math.max(0, per.mes.ingNeto - per.mes.deducible))}</b></span></div>`;
@@ -6833,7 +6883,7 @@ function renderHV() {
   const f = HV_F[hvFilter] || HV_F.all;
   const rows = Object.entries(hvData).filter(([, e]) => e && typeof e.bruto === "number" && f(e) && (!q || norm(txtPub(e.concepto) + " " + e.estado + " " + (HV_TIPOS[e.tipo] || "")).includes(q))).sort((a, b) => a[0] < b[0] ? 1 : -1);
   let n = 0, bruto = 0, costo = 0, neta = 0, sinCosto = 0, anul = 0;
-  for (const [k2, e] of rows) {
+  for (const [k, e] of rows) {
     if (e.anulada) {
       anul++;
       continue;
@@ -6856,7 +6906,7 @@ function renderHV() {
   let h = "";
   let lastDay = "";
   let shown = 0;
-  for (const [k2, e] of rows) {
+  for (const [k, e] of rows) {
     if (shown === 0) h += '<div class="hv-row hv-head"><span class="t">Hora</span><span class="hv-x">Concepto</span><span class="hv-tp">Tipo</span><span class="hv-n">Bruto</span><span class="hv-n hv-ne">Neto</span></div>';
     if (shown++ >= MAXR) {
       h += `<div class="hv-note p-3">Se muestran las ${MAXR} m\xE1s recientes de este filtro. Usa la b\xFAsqueda para encontrar una venta espec\xEDfica.</div>`;
@@ -6937,9 +6987,9 @@ function hdSelect(key) {
   $("#hdVentas").scrollTop = 0;
   $("#hdGastos").scrollTop = 0;
 }
-var fechaLarga = (k2) => {
-  const [y, mo, d] = String(k2).split("-").map(Number);
-  if (!y) return k2;
+var fechaLarga = (k) => {
+  const [y, mo, d] = String(k).split("-").map(Number);
+  if (!y) return k;
   const dow = new Date(Date.UTC(y, mo - 1, d, 12)).getUTCDay();
   return `${DOW[dow]} ${d} de ${MES[mo - 1]} de ${y}`;
 };
@@ -6957,9 +7007,9 @@ function renderHDSel() {
     $("#hdCount").textContent = hdState === "loading" ? "Cargando\u2026" : "Se guarda un d\xEDa cada vez que se detona el Resumen del D\xEDa";
     return;
   }
-  sel.innerHTML = keys.map((k2) => {
-    const x = hdIdxData[k2] || {};
-    return `<option value="${esc(k2)}" ${k2 === hdSel ? "selected" : ""}>${esc(fechaLarga(k2))} \xB7 neta ${fmtMXN(x.neta || 0)}</option>`;
+  sel.innerHTML = keys.map((k) => {
+    const x = hdIdxData[k] || {};
+    return `<option value="${esc(k)}" ${k === hdSel ? "selected" : ""}>${esc(fechaLarga(k))} \xB7 neta ${fmtMXN(x.neta || 0)}</option>`;
   }).join("");
   $("#hdCount").textContent = `${fmtNum(keys.length)} ${keys.length === 1 ? "d\xEDa guardado" : "d\xEDas guardados"} \xB7 no se borran al limpiar la bit\xE1cora`;
 }
@@ -7066,7 +7116,7 @@ function openSummary(refresh = false) {
   const t = cdmx(L.day * MIN);
   const c = cdmx(L.at * MIN);
   $("#sumDate").textContent = `${DOW[t.dow]} ${t.day} de ${MES[t.mo - 1]} de ${t.y} \xB7 cierre ${hhmm(c.mod)}`;
-  const rows = (obj, names, cls) => Object.entries(obj || {}).filter(([, v]) => v).sort((a, b) => b[1] - a[1]).map(([k2, v]) => `<div class="flex justify-between gap-3 py-0.5"><span class="text-slate-300">${esc(names[k2] || (k2 === "admin" ? "Ajustes del Host" : k2))}</span><span class="font-mono ${cls}">${fmtMXN(v)}</span></div>`).join("") || '<div class="text-slate-500 text-xs py-0.5">Sin movimientos</div>';
+  const rows = (obj, names, cls) => Object.entries(obj || {}).filter(([, v]) => v).sort((a, b) => b[1] - a[1]).map(([k, v]) => `<div class="flex justify-between gap-3 py-0.5"><span class="text-slate-300">${esc(names[k] || (k === "admin" ? "Ajustes del Host" : k))}</span><span class="font-mono ${cls}">${fmtMXN(v)}</span></div>`).join("") || '<div class="text-slate-500 text-xs py-0.5">Sin movimientos</div>';
   const pos = L.balance >= 0;
   body.innerHTML = finBlocksHTML({ ing: L.ing, egr: L.egr, cogs: L.cogs || null, insumosPre: L.insumosPre || 0 }, { extra: `<div class="fl-line fl-g"><span class="fl-c">Caja al inicio de la jornada</span><span class="fl-v"><b>${typeof L.cash0 === "number" ? fmtMXN(L.cash0) + " MXN" : "\u2014"}</b></span></div><div class="fl-line fl-g"><span class="fl-c">Caja al cierre</span><span class="fl-v"><b>${fmtMXN(L.cash)} MXN</b></span></div><div class="fl-line fl-g"><span class="fl-c">Clientes atendidos en mostrador</span><span class="fl-v"><b>${fmtNum(L.clientes || 0)}</b></span></div>` }) + '<div class="fl-note">Incluye todo lo que entr\xF3 y sali\xF3 desde el resumen anterior.</div>';
   if (refresh) body.scrollTop = st;
@@ -7195,7 +7245,7 @@ function wireUI() {
   }
   const applyFold = () => {
     const b = document.body;
-    for (const k2 of ["hud", "cam", "panel"]) b.classList.toggle("fold-" + k2, !!fold[k2]);
+    for (const k of ["hud", "cam", "panel"]) b.classList.toggle("fold-" + k, !!fold[k]);
     b.classList.toggle("clean", !!fold.clean);
     $("#cleanBtn").innerHTML = fold.clean ? `${ICON.menu}<span class="lbl"> Mostrar men\xFAs</span>` : `${ICON.broom}<span class="lbl"> Pantalla limpia</span>`;
     $("#cleanBtn").title = fold.clean ? "Mostrar los men\xFAs (tecla H)" : "Ocultar todos los men\xFAs (tecla H)";
@@ -7524,7 +7574,7 @@ function openAdmin() {
     ["mostrador", "Precios de mostrador (\xD7, 1 = normal)"],
     ["proyectos", "Precio de proyectos (\xD7, 1 = normal)"]
   ];
-  $("#admCfg").innerHTML = CFG_LBL.map(([k2, l]) => `<label class="flex items-center justify-between gap-2"><span class="text-slate-300">${l}</span><input data-cfg="${k2}" type="number" step="${k2 === "mostrador" || k2 === "proyectos" ? "0.05" : "0.5"}" min="0" value="${C[k2]}" class="w-28" /></label>`).join("");
+  $("#admCfg").innerHTML = CFG_LBL.map(([k, l]) => `<label class="flex items-center justify-between gap-2"><span class="text-slate-300">${l}</span><input data-cfg="${k}" type="number" step="${k === "mostrador" || k === "proyectos" ? "0.05" : "0.5"}" min="0" value="${C[k]}" class="w-28" /></label>`).join("");
   const t = cdmx(simNowMs());
   $("#admJump").value = `${t.y}-${String(t.mo).padStart(2, "0")}-${String(t.day).padStart(2, "0")}T${String(t.h).padStart(2, "0")}:${String(t.mi).padStart(2, "0")}`;
   const old = store.oldestSnapMinute();
