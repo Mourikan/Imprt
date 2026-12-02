@@ -60,12 +60,13 @@
   /* v36: Pedidos por secciones fijas y estado de cobro */
   .st-ant { background: rgba(245,158,11,.18); color: #fcd34d; }
   .st-liq { background: rgba(16,185,129,.18); color: #6ee7b7; }
+  .st-cont { background: rgba(34,197,94,.22); color: #86efac; font-weight: 700; }
   .ped-h { display: flex; align-items: center; gap: 6px; margin: 12px 0 2px; font-size: 13px; font-weight: 800; color: #e2e8f0; }
   .ped-h span { font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 999px; background: rgba(100,116,139,.35); color: #cbd5e1; }
   .ped-empty { font-size: 12px; color: #64748b; padding: 4px 2px 6px; }
   .ped-cnt { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; font-size: 11px; font-weight: 700; }
   .ped-cnt span { padding: 1px 7px; border-radius: 999px; background: rgba(15,23,42,.5); }
-  .ped-cnt .pc-l { color: #6ee7b7; } .ped-cnt .pc-p { color: #7dd3fc; } .ped-cnt .pc-a { color: #fcd34d; } .ped-cnt .pc-e { color: #cbd5e1; }
+  .ped-cnt .pc-l { color: #6ee7b7; } .ped-cnt .pc-p { color: #7dd3fc; } .ped-cnt .pc-a { color: #fcd34d; } .ped-cnt .pc-e { color: #cbd5e1; } .ped-cnt .pc-c { color: #86efac; }
   /* v36: pestañas del panel en dos renglones si no caben (antes se cortaban y el candado quedaba fuera de vista) */
   #panelTabs .tab { flex: none; }
   #panelBody { overflow-wrap: break-word; } #panelBody .pill, #panelBody .st-pill { white-space: nowrap; flex-shrink: 0; }
@@ -840,7 +841,12 @@ var BANDS = [
   "Chingadazo de Kung Fu",
   "Say Ocean",
   "Tigers Jaw",
-  "Eli Noise"
+  "Eli Noise",
+  // v37: bandas nuevas del catálogo de merchandise oficial
+  "Joliette",
+  "Eptos Uno",
+  "Austin TV",
+  "Diles que no me maten"
 ];
 var PROTESIS = [
   "pr\xF3tesis transtibial",
@@ -2241,7 +2247,7 @@ function recCogs(s, rubro, cost) {
   const tc = s.totals.cogs || (s.totals.cogs = {});
   tc[rubro] = r3((tc[rubro] || 0) + cost);
 }
-var ordRubro = (o) => o && o.kind === "banda" ? "bandas" : "proyectos";
+var ordRubro = (o) => o && o.kind === "banda" ? "bandas" : o && o.kind === "mostrador" ? "mostrador" : "proyectos";
 function cerrarCostoPedido(s, o) {
   const adj = r3((o.matUsed || 0) - (o.matRec || 0));
   recCogs(s, ordRubro(o), adj);
@@ -2419,6 +2425,10 @@ function ensureState(s) {
     }
     s.pickups = [];
   }
+  if (Array.isArray(s.jobs)) {
+    adoptarSueltos(s);
+    cuadrarPedidos(s);
+  }
   return s;
 }
 var OT_EMP = ["extra", "otStart", "otWeekKey", "otWeekHrs", "otQ", "otHrsQ", "primasQ"];
@@ -2516,6 +2526,94 @@ function cobrarPedidoSinPrecio(s, o) {
   recCogs(s, "proyectos", o.matRec);
   o.hvA = venta(s, "comercial", qtxt, cobrado, o.matRec, "Anticipo 50% \xB7 en producci\xF3n", { o: o.id, total });
 }
+function pedidoContado(s, who, x) {
+  const total = Math.max(0.5, money(x.cobro != null ? x.cobro : x.amt));
+  const oid = "P" + s.nextId++;
+  const o = s.orders[oid] = {
+    id: oid,
+    kind: "mostrador",
+    pago: "contado",
+    client: who,
+    total,
+    paid: 0,
+    lines: 1,
+    left: 1,
+    due: x.due,
+    urgent: false,
+    start: s.minute,
+    created: s.minute,
+    st: "prod",
+    desc: x.product,
+    items: x.label,
+    envio: 0
+  };
+  newJob(s, { order: oid, client: who, product: x.product, qty: x.qty, due: x.due, steps: x.steps });
+  const txt = `Pago al Contado 100% - Encargo de mostrador (${x.label}): ${fmtMXN(total)} MXN`;
+  const cobrado = income(s, "mostrador", total, txt, "in");
+  tagLog(s, oid);
+  o.paid = cobrado;
+  let est = 0;
+  for (const st of x.steps) for (const [id, q] of Object.entries(st.need || {})) if (INV[id]) est += q * INV[id].unitCost;
+  o.matEst = r3(est);
+  o.matUsed = 0;
+  o.matRec = r3(est);
+  recCogs(s, "mostrador", o.matRec);
+  o.hvA = venta(s, "mostrador", txt, cobrado, o.matRec, "Pagado al contado \xB7 en producci\xF3n", { o: oid, total });
+  return o;
+}
+function adoptarSueltos(s) {
+  const groups = {};
+  for (const j of s.jobs) {
+    if (!j || j.kind === "periodico") continue;
+    if (j.order && s.orders[j.order]) continue;
+    const k = (j.client || "") + "|" + (j.due || 0) + "|" + (j.created || 0);
+    (groups[k] = groups[k] || []).push(j);
+  }
+  for (const js of Object.values(groups)) {
+    const j0 = js[0];
+    const tk = [...s.log || []].reverse().find((e) => e && e.m === j0.created && typeof e.amt === "number" && e.amt > 0 && /^Venta (de|en) mostrador/.test(e.txt || ""));
+    const est = js.reduce((a, j) => a + (/tesis/.test(j.product) ? 425 : /tarjetas/.test(j.product) ? 625 : /lona/.test(j.product) ? 145 * (j.qty || 1) : 300), 0);
+    const total = Math.max(0.5, money(tk ? tk.amt : est));
+    const oid = "P" + s.nextId++;
+    const desc = js.map((j) => j.product).join(", ");
+    s.orders[oid] = {
+      id: oid,
+      kind: "mostrador",
+      pago: "contado",
+      ticket: !!tk,
+      client: j0.client || "Cliente de mostrador",
+      total,
+      paid: total,
+      lines: js.length,
+      left: js.length,
+      due: j0.due || s.minute + 1440,
+      urgent: false,
+      start: j0.start ?? j0.created ?? s.minute,
+      created: j0.created ?? s.minute,
+      st: "prod",
+      desc,
+      items: desc,
+      envio: 0,
+      matEst: 0,
+      matUsed: 0,
+      matRec: 0
+    };
+    for (const j of js) j.order = oid;
+  }
+}
+function cuadrarPedidos(s) {
+  for (const o of Object.values(s.orders)) {
+    if (!o || o.lab || o.st !== "prod") continue;
+    const n = s.jobs.filter((j) => j && j.order === o.id).length;
+    if (n > 0) {
+      o.left = n;
+      continue;
+    }
+    o.left = 0;
+    o.st = "listo";
+    o.readyAt = s.minute;
+  }
+}
 function adminEditOrder(s, ref2, { dueDelta = 0, factor = 1 } = {}) {
   ensureState(s);
   const isOrder = typeof ref2 === "string" && s.orders[ref2];
@@ -2599,10 +2697,7 @@ function porCobrar(s) {
   return money(t);
 }
 function jobRubro(s, job) {
-  if (job.order) {
-    const o = s.orders[job.order];
-    return o && o.kind === "banda" ? "bandas" : "proyectos";
-  }
+  if (job.order) return ordRubro(s.orders[job.order]);
   return job.kind === "periodico" ? "proyectos" : "mostrador";
 }
 function newJob(s, o) {
@@ -2781,7 +2876,8 @@ function completeStep(s, job, rng) {
   if (job.si >= job.steps.length) finishJob(s, job, rng);
 }
 function finishJob(s, job, rng) {
-  if (job.order || job.kind === "periodico") withRubro(jobRubro(s, job), () => empaqueTrabajo(s, job), job.order || null);
+  const ordJ = job.order && s.orders[job.order];
+  if (ordJ && ordJ.kind !== "mostrador" || job.kind === "periodico") withRubro(jobRubro(s, job), () => empaqueTrabajo(s, job), job.order || null);
   s.jobs = s.jobs.filter((j) => j !== job);
   s.counters.trabajos++;
   s.done.unshift({ id: job.id, client: job.client, product: job.product, qty: job.qty, at: s.minute });
@@ -2795,7 +2891,18 @@ function finishJob(s, job, rng) {
       o.readyAt = s.minute;
       log(s, `Pedido terminado - Listo, pendiente de entrega - ${o.client}`, null, "info");
     }
-  } else if (job.kind !== "periodico") {
+  } else if (job.kind === "periodico") {
+    if (!s.jobs.some((j) => j.kind === "periodico")) {
+      const mk = cdmx(s.minute * MIN).monthKey;
+      const id = "PER-" + mk;
+      if (!s.entregados.some((e) => e && e.id === id)) {
+        const cob = s.flags.perPaid === mk;
+        s.entregados.unshift({ id, kind: "periodico", contrato: true, client: "Peri\xF3dico Estudiantil", desc: "4 lotes \xD7 2,500 ejemplares", total: 5e4, paid: cob ? 5e4 : 0, liq: 0, at: s.minute, envio: null });
+        if (s.entregados.length > 40) s.entregados.length = 40;
+      }
+      log(s, "Peri\xF3dico Estudiantil terminado y entregado (contrato mensual, se cobra el d\xEDa 10)", null, "band");
+    }
+  } else {
     log(s, "Trabajo listo para entrega", null, "info");
   }
 }
@@ -2815,6 +2922,7 @@ function bizOpen(s) {
   return d.kind === "normal" && !!d.unlocked && mod >= APERTURA && mod < CIERRA;
 }
 function deliverOrder(s, o, rng) {
+  if (o.kind === "mostrador") return entregarContado(s, o);
   withRubro(ordRubro(o), () => {
     take(s, "celofan", 10, rng);
     take(s, "sobres_entrega", 2, rng);
@@ -2835,7 +2943,7 @@ function deliverOrder(s, o, rng) {
   o.liq = rest;
   delete s.orders[o.id];
   s.entregados.unshift({ id: o.id, kind: o.kind, client: o.client, desc: o.desc || "", total: o.total, paid: o.paid, liq: rest, start: o.start, due: o.due, readyAt: o.readyAt ?? null, at: s.minute, envio: o.envio || null });
-  if (s.entregados.length > 20) s.entregados.length = 20;
+  if (s.entregados.length > 40) s.entregados.length = 40;
   const t = cdmx(s.minute * MIN);
   const timo = s.emps.timo;
   if (o.envio > 0) {
@@ -2853,6 +2961,21 @@ function deliverOrder(s, o, rng) {
     timo.tripWhy = `Entregando pedido de ${o.client}`;
     log(s, "Timo - Entregando pedido", null, "truck");
   }
+}
+function entregarContado(s, o) {
+  cerrarCostoPedido(s, o);
+  ventaEstado(s, o.hvA, "Pagado al contado \xB7 entregado");
+  const rest = Math.max(0, money(o.total - o.paid));
+  if (rest > 0) {
+    const txt = `Pago al Contado - saldo del encargo de mostrador (${String(o.items || o.desc || "encargo").slice(0, 100)}): ${fmtMXN(rest)} MXN`;
+    income(s, "mostrador", rest, txt, "in");
+    tagLog(s, o.id);
+  }
+  log(s, `Encargo de mostrador entregado (pagado al contado): ${String(o.items || o.desc || "encargo").slice(0, 100)}`, null, "info");
+  o.paid = money(o.paid + rest);
+  delete s.orders[o.id];
+  s.entregados.unshift({ id: o.id, kind: "mostrador", pago: "contado", client: o.client, desc: o.items || o.desc || "", total: o.total, paid: o.paid, liq: rest, start: o.start, due: o.due, readyAt: o.readyAt ?? null, at: s.minute, envio: null });
+  if (s.entregados.length > 40) s.entregados.length = 40;
 }
 function envioTxt(s, o) {
   const what = o.items || o.desc || "pedido";
@@ -3384,7 +3507,9 @@ function calendar(s, t, rng) {
   if (payDay && mod === 11 * 60 && f.perPaid !== t.monthKey) {
     f.perPaid = t.monthKey;
     const pend = s.jobs.filter((j) => j.client === "Peri\xF3dico Estudiantil");
-    const cobrado = income(s, "periodico", 5e4, "Pago del Peri\xF3dico Estudiantil", "band");
+    const cobrado = income(s, "periodico", 5e4, `Pago del Peri\xF3dico Estudiantil (contrato mensual): ${fmtMXN(5e4)} MXN`, "band");
+    const pe = (s.entregados || []).find((e) => e && e.id === "PER-" + t.monthKey);
+    if (pe) pe.paid = cobrado;
     venta(s, "periodico", "Pago mensual del Peri\xF3dico Estudiantil", cobrado, null, "Cobrado");
   }
   const satDay = t.day === 17 && t.dow !== 0 || t.day === 18 && t.dow === 1;
@@ -3488,6 +3613,7 @@ function customers(s, t, rng, lunch, fx2) {
   RUBRO = "mostrador";
   const cog0 = cogsOf(s, "mostrador");
   const kinds = [rng.weighted([["bn", 36], ["color", 18], ["engargolado", 9], ["enmicado", 7], ["escaneo", 6], ["tesis", 3], ["pap", 15], ["tarjetas", 3], ["lona", 3]])];
+  const enc = [];
   if (rng.chance(0.2)) kinds.push(rng.weighted([["bn", 30], ["color", 20], ["pap", 50]]));
   for (const k of kinds) {
     if (k === "bn" || k === "engargolado") {
@@ -3536,9 +3662,9 @@ function customers(s, t, rng, lunch, fx2) {
     } else if (k === "tesis") {
       const amt = rng.money(250, 600);
       total += amt;
-      items.push("impresi\xF3n de tesis empastada");
-      newJob(s, {
-        client: who,
+      enc.push({
+        amt,
+        label: "impresi\xF3n de tesis empastada",
         product: "tesis empastada",
         qty: 1,
         due: s.minute + 1440,
@@ -3558,13 +3684,12 @@ function customers(s, t, rng, lunch, fx2) {
     } else if (k === "tarjetas") {
       const def = COMERCIAL.tarjetas(rng, 0);
       total += def.unit;
-      items.push("1 millar de tarjetas de presentaci\xF3n");
-      newJob(s, { client: who, product: "tarjetas de presentaci\xF3n", qty: 1, due: s.minute + rng.int(1, 2) * 1440, steps: def.steps });
+      enc.push({ amt: def.unit, label: "1 millar de tarjetas de presentaci\xF3n", product: "tarjetas de presentaci\xF3n", qty: 1, due: s.minute + rng.int(1, 2) * 1440, steps: def.steps });
     } else if (k === "lona") {
       const m2 = rng.int(1, 4);
-      total += m2 * rng.money(110, 180);
-      items.push(`lona impresa de ${m2} m\xB2`);
-      newJob(s, { client: who, product: `lona de ${m2} m\xB2`, qty: m2, due: s.minute + 1440, steps: [{ m: "m4", min: 10 + m2 * 5, need: { lona: m2, eco: m2 * 0.35 } }] });
+      const amt = m2 * rng.money(110, 180);
+      total += amt;
+      enc.push({ amt, label: `lona impresa de ${m2} m\xB2`, product: `lona de ${m2} m\xB2`, qty: m2, due: s.minute + 1440, steps: [{ m: "m4", min: 10 + m2 * 5, need: { lona: m2, eco: m2 * 0.35 } }] });
     }
   }
   if (total > 0) opTake(s, "rollo_termico", 6e-3);
@@ -3577,9 +3702,26 @@ function customers(s, t, rng, lunch, fx2) {
     return;
   }
   s.day.ventas = money(s.day.ventas + total);
-  const vtxt = `Venta de mostrador: ${items.filter((x) => x[0] !== "(").join(", ") || "varios"}`.slice(0, 150);
-  const cobrado = income(s, "mostrador", total, vtxt, "in");
-  venta(s, "mostrador", vtxt, cobrado, cogsOf(s, "mostrador") - cog0, "Pagada");
+  const f = cfg(s).mostrador;
+  let encTot = 0;
+  for (const x of enc) {
+    x.cobro = money(x.amt * f);
+    encTot = money(encTot + x.cobro);
+  }
+  if (encTot > total) {
+    encTot = 0;
+    for (const x of enc) {
+      x.cobro = money(total / enc.length);
+      encTot = money(encTot + x.cobro);
+    }
+  }
+  const resto = money(total - encTot);
+  if (resto > 0) {
+    const vtxt = `Venta de mostrador: ${items.filter((x) => x[0] !== "(").join(", ") || "varios"}`.slice(0, 150);
+    const cobrado = income(s, "mostrador", resto, vtxt, "in");
+    venta(s, "mostrador", vtxt, cobrado, cogsOf(s, "mostrador") - cog0, "Pagada");
+  }
+  for (const x of enc) pedidoContado(s, who, x);
   if (ricoh) s.machines.m3.busyUntil = Math.max(s.machines.m3.busyUntil, s.minute + Math.ceil(ricoh / 50));
   const cid = cajera(s) || "natasha";
   const n = s.emps[cid];
@@ -6160,11 +6302,50 @@ function logDelta() {
   start = idx + 1;
   return L.slice(start);
 }
+var lastHostStep = 0;
+function verifyHost() {
+  if (!pub || pub.checking) return;
+  pub.hold = true;
+  pub.checking = true;
+  cloud.readReloj().then((rel) => {
+    pub.checking = false;
+    if (role !== "host") return;
+    if (rel && rel.hostId && rel.hostId !== myId && (rel.claimAt || 0) > myClaim) {
+      role = "spectator";
+      admin = false;
+      closeModal("#adminModal");
+      catching = null;
+      keepAwake(false);
+      S = buildView();
+      lastLogKey = "";
+      renderPanel(true);
+      toast("Otro dispositivo es el Host. Esta pesta\xF1a vuelve a ser espectador sin tocar la partida.");
+      return;
+    }
+    pub.hold = false;
+    pub.nodes = {};
+    pub.inv = {};
+    pub.relojAt = 0;
+    cloud.hostPresence(myId, myClaim).catch(() => {
+    });
+  }).catch(() => {
+    pub.checking = false;
+  });
+}
 function publish(force = false, fullLog = false) {
-  if (role !== "host" || !S) return;
+  if (role !== "host" || !S || !pub) return;
+  if (pub.hold) {
+    verifyHost();
+    return;
+  }
   const now = Date.now();
   if (!force && now - pub.at < 1e3) return;
   pub.at = now;
+  if (now - (pub.fullAt || 0) > 3e4) {
+    pub.fullAt = now;
+    pub.nodes = { reloj: pub.nodes.reloj };
+    pub.inv = {};
+  }
   const patch = {};
   const put = (k, v) => {
     const j = typeof v === "string" ? v : JSON.stringify(v);
@@ -6289,6 +6470,8 @@ var uiTick = 0;
 var panelTick = 0;
 function hostStep(now) {
   if (role !== "host" || !S) return;
+  if (lastHostStep && now - lastHostStep > 8e3) verifyHost();
+  lastHostStep = now;
   {
     const simMs = simNowMs(S, now);
     const target = Math.floor(simMs / MIN);
@@ -6361,7 +6544,7 @@ addEventListener("pagehide", () => {
   if (role === "host" && S) {
     store.save(S);
     store.flushSnaps();
-    cloud.write({ "reloj/online": false }).catch(() => {
+    if (!hostState.hostId || hostState.hostId === myId) cloud.write({ "reloj/online": false }).catch(() => {
     });
   }
 });
@@ -6585,16 +6768,19 @@ function projHTML() {
   const byDue = (a, b) => (a.due || 0) - (b.due || 0);
   const listos = groups.filter((g) => g.o && g.o.st === "listo").sort(byDue);
   const prod = groups.filter((g) => !(g.o && g.o.st === "listo")).sort(byDue);
-  const conAnt = orders.filter((o) => (o.paid || 0) > 0 && money((o.total || 0) - (o.paid || 0)) > 0).length;
+  const esContado = (o) => !!o && o.pago === "contado";
+  const conAnt = orders.filter((o) => !esContado(o) && (o.paid || 0) > 0 && money((o.total || 0) - (o.paid || 0)) > 0).length;
+  const contado = orders.filter(esContado);
+  const contadoTot = money(contado.reduce((a, o) => a + Math.min(o.total || 0, o.paid || 0), 0));
   const hist = (S.entregados || []).filter((e) => e && !e.free);
   h += `<div class="cobrar-box"><div class="cobrar-lbl">Total por Cobrar (Saldos 50% Pendientes)</div><div class="cobrar-val">${fmtMXN(porCobrar(S))} MXN</div>
-    <div class="ped-cnt"><span class="pc-l">Listos ${listos.length}</span><span class="pc-p">En producci\xF3n ${prod.length}</span><span class="pc-a">Con anticipo ${conAnt}</span><span class="pc-e">Entregados ${hist.length}</span></div></div>`;
+    <div class="ped-cnt"><span class="pc-l">Listos ${listos.length}</span><span class="pc-p">En producci\xF3n ${prod.length}</span><span class="pc-a">Con anticipo ${conAnt}</span><span class="pc-c">Al contado ${contado.length}${contado.length ? " \xB7 " + fmtMXN(contadoTot) : ""}</span><span class="pc-e">Entregados ${hist.length}</span></div></div>`;
   const card = (g) => {
     const left = g.jobs.reduce((a, j) => a + j.steps.slice(j.si || 0).reduce((b2, st2) => b2 + Math.max(0, (st2.min || 0) - (st2.done || 0)), 0), 0);
     const listo = !!(g.o && g.o.st === "listo");
     const st = listo ? ["Listo - Pendiente de Entrega", "st-listo"] : ["En Producci\xF3n", "st-prod"];
     const extra = listo ? g.due <= now ? '<span class="pill bg-amber-500/20 text-amber-300">Se entrega al abrir / en cuanto pase el cliente</span>' : "" : g.start && g.start > now ? '<span class="pill bg-slate-700 text-slate-300">Arranca en m\xE1quina ' + esc(dayTxt(g.start)) + "</span>" : g.due && g.due < now ? '<span class="pill bg-rose-500/20 text-rose-300">Atrasado</span>' : "";
-    const icon = g.kind === "banda" ? "\u{1F3B8}" : g.kind === "periodico" ? "\u{1F4F0}" : "\u{1F4E6}";
+    const icon = g.kind === "banda" ? "\u{1F3B8}" : g.kind === "periodico" ? "\u{1F4F0}" : g.kind === "mostrador" ? "\u{1F9FE}" : "\u{1F4E6}";
     const del = host ? `<button class="rm-proj" data-delorder="${esc(String(g.ref))}" title="Cancelar este pedido" aria-label="Cancelar pedido">${ICON.trash}</button>` : "";
     const b = (attr, l) => `<button class="btn !py-0.5 !px-2 !text-[11px]" ${attr}>${l}</button>`;
     const edit = host ? `<div class="flex flex-wrap gap-1 mt-1">${[["-1440", "\u22121 d\xEDa"], ["-120", "\u22122 h"], ["120", "+2 h"], ["1440", "+1 d\xEDa"]].map(([d, l]) => b(`data-edord="${esc(String(g.ref))}" data-due="${d}"`, `Entrega ${l}`)).join("")}${g.jobs.length ? b(`data-edord="${esc(String(g.ref))}" data-f="0.75"`, "Menos trabajo") + b(`data-edord="${esc(String(g.ref))}" data-f="1.25"`, "M\xE1s trabajo") : ""}${g.o ? b(`data-deliv="${esc(g.ref)}"`, "\u2714 Entregar ahora") : ""}</div>` : "";
@@ -6603,6 +6789,14 @@ function projHTML() {
     if (!g.o) {
       mny = g.kind === "periodico" ? `<div class="mny"><span>Valor Total</span><b>${fmtMXN(5e4)} MXN</b><span>Cobro</span><b class="ok">Contrato mensual <i>Se cobra el d\xEDa 10</i></b></div>` : `<div class="mny"><span>Cobro</span><b class="ok">Pagado en mostrador <i>Cobrado completo al pedirlo</i></b></div>`;
       pay = '<span class="st-pill st-liq">Pagado</span>';
+    } else if (esContado(g.o)) {
+      const tot = g.o.total || 0;
+      const paid = Math.min(tot, g.o.paid || 0);
+      const pend = Math.max(0, money(tot - paid));
+      mny = `<div class="mny"><span>Valor Total</span><b>${fmtMXN(tot)} MXN</b>
+        <span>Pagado al Contado (100%)</span><b class="ok">${fmtMXN(paid)} MXN <i>${g.o.ticket ? "Cobrado en su ticket de mostrador" : "Cobrado completo al pedirlo \xB7 ya est\xE1 en caja"}</i></b>
+        ${pend > 0 ? `<span>Pago Pendiente</span><b class="due">${fmtMXN(pend)} MXN <i>Por cobrar en la entrega</i></b>` : ""}</div>`;
+      pay = pend > 0 ? '<span class="st-pill st-ant">Al contado \xB7 saldo pendiente</span>' : `<span class="st-pill st-cont">Pagado al contado \xB7 ${fmtMXN(paid)}</span>`;
     } else {
       const tot = g.o.total || 0;
       const paid = Math.min(tot, g.o.paid || 0);
@@ -6627,9 +6821,10 @@ function projHTML() {
   h += `<div class="ped-h">Entregados y liquidados <span>${hist.length}</span></div>`;
   if (!hist.length) h += '<div class="ped-empty">Todav\xEDa no hay entregas registradas.</div>';
   for (const e of hist) {
-    h += `<div class="proj-done"><div class="flex items-center gap-2"><span>${e.kind === "banda" ? "\u{1F3B8}" : e.kind === "periodico" ? "\u{1F4F0}" : "\u{1F4E6}"}</span><b class="text-xs flex-1 min-w-0 break-words">${esc(e.client || "Cliente")}</b><span class="st-pill ${e.anulado ? "st-anul" : "st-ent"}">${e.anulado ? "Entregado \xB7 cobro anulado" : "Entregado y Liquidado"}</span></div>
+    const pagoTxt = e.contrato ? `Contrato mensual ${fmtMXN(e.total || 0)} MXN \xB7 ${(e.paid || 0) > 0 ? "cobrado el d\xEDa 10" : "se cobra el d\xEDa 10"}` : e.pago === "contado" ? `Pagado al contado ${fmtMXN(Math.max(0, money((e.paid || 0) - (e.liq || 0))))} MXN${e.liq > 0 ? ` \xB7 saldo cobrado al entregar ${fmtMXN(e.liq)} MXN` : ""}` : `Valor ${fmtMXN(e.total || 0)} MXN${e.envio > 0 ? ` (incluye env\xEDo ${fmtMXN(e.envio)})` : ""} \xB7 Anticipo ${fmtMXN(Math.max(0, money((e.paid || 0) - (e.liq || 0))))} \xB7 Cobro final ${fmtMXN(e.liq || 0)} MXN`;
+    h += `<div class="proj-done"><div class="flex items-center gap-2"><span>${e.kind === "banda" ? "\u{1F3B8}" : e.kind === "periodico" ? "\u{1F4F0}" : e.kind === "mostrador" ? "\u{1F9FE}" : "\u{1F4E6}"}</span><b class="text-xs flex-1 min-w-0 break-words">${esc(e.client || "Cliente")}</b><span class="st-pill ${e.anulado ? "st-anul" : "st-ent"}">${e.anulado ? "Entregado \xB7 cobro anulado" : e.contrato ? "Entregado \xB7 contrato mensual" : "Entregado y Liquidado"}</span></div>
       ${e.desc ? `<div class="text-[11px] text-slate-300 mt-0.5 break-words">${esc(e.desc)}</div>` : ""}
-      <div class="text-[11px] text-slate-400 mt-0.5">Entregado ${fecha(e.at)} \xB7 Valor ${fmtMXN(e.total || 0)} MXN${e.envio > 0 ? ` (incluye env\xEDo ${fmtMXN(e.envio)})` : ""} \xB7 Anticipo ${fmtMXN(Math.max(0, money((e.paid || 0) - (e.liq || 0))))} \xB7 Cobro final ${fmtMXN(e.liq || 0)} MXN</div></div>`;
+      <div class="text-[11px] text-slate-400 mt-0.5">Entregado ${fecha(e.at)} \xB7 ${pagoTxt}</div></div>`;
   }
   return h;
 }
@@ -6640,7 +6835,7 @@ function dueTxt(m) {
 function invHTML() {
   const inv = S.inv || {};
   const rs = S.restock || {};
-  const used = S.dayLedger && S.dayLedger.mat || {};
+  const used = todayMat();
   const tot = INVENTORY.reduce((a, i) => a + Math.min(1, (inv[i.id] || 0) / i.lot), 0) / INVENTORY.length;
   const pend = Object.keys(rs).length;
   const bajos = INVENTORY.filter((i) => (inv[i.id] || 0) <= i.min).length;
@@ -6670,9 +6865,24 @@ function invHTML() {
   return h;
 }
 var acctSel = null;
+var addCats = (a, b) => {
+  const o = { ...a || {} };
+  for (const [k, v] of Object.entries(b || {})) o[k] = money((o[k] || 0) + (v || 0));
+  return o;
+};
 var todayP = () => {
   const L = S.dayLedger || {};
-  return { ing: L.ing || {}, egr: L.egr || {}, cogs: L.cogs || (L.ing ? {} : null), insumosPre: L.insumosPre || 0 };
+  const P2 = { ing: L.ing || {}, egr: L.egr || {}, cogs: L.cogs || (L.ing ? {} : null), insumosPre: L.insumosPre || 0 };
+  const ls = S.lastSummary;
+  if (ls && typeof ls.at === "number" && typeof L.from === "number" && ls.at === L.from && cdmx(ls.at * MIN).dayKey === cdmx(S.minute * MIN).dayKey) {
+    return { ing: addCats(ls.ing, P2.ing), egr: addCats(ls.egr, P2.egr), cogs: addCats(ls.cogs, P2.cogs), insumosPre: money((ls.insumosPre || 0) + P2.insumosPre) };
+  }
+  return P2;
+};
+var todayMat = () => {
+  const L = S.dayLedger || {};
+  const ls = S.lastSummary;
+  return ls && ls.at === L.from && typeof ls.at === "number" && cdmx(ls.at * MIN).dayKey === cdmx(S.minute * MIN).dayKey ? addCats(ls.mat, L.mat) : L.mat || {};
 };
 function acctHTML() {
   return finContentHTML();
@@ -6709,12 +6919,12 @@ function finLogHTML() {
 function finPeriod() {
   const months = Object.keys(S.acct || {}).sort().reverse();
   if (finPer !== "hoy" && finPer !== "total" && !S.acct[finPer]) finPer = "hoy";
-  if (finPer === "hoy") return { id: "hoy", months, p: todayP(), label: "Hoy", mat: S.dayLedger && S.dayLedger.mat || {}, merma: 0 };
+  if (finPer === "hoy") return { id: "hoy", months, p: todayP(), label: "Hoy", mat: todayMat(), merma: 0 };
   if (finPer === "total") return { id: "total", months, p: { ing: S.totals.ing, egr: S.totals.egr, merma: S.totals.merma, cogs: S.totals.cogs || null, insumosPre: S.totals.insumosPre || 0 }, label: "Hist\xF3rico total", mat: null, merma: S.totals.merma || 0 };
   const a = S.acct[finPer];
   return { id: finPer, months, p: a, label: `${MES[+finPer.slice(5) - 1]} ${finPer.slice(0, 4)}`, mat: null, merma: a.merma || 0, mes: a };
 }
-var ING_LBL = { mostrador: "Ventas de Mostrador", bandas: "Pedidos de Bandas (incl. Eli Noise)", proyectos: "Proyectos 50/50 y Peri\xF3dico Estudiantil", snacks: "Venta de Snacks y Refrescos" };
+var ING_LBL = { mostrador: "Ventas de Mostrador (incl. encargos al contado)", bandas: "Pedidos de Bandas (incl. Eli Noise)", proyectos: "Proyectos 50/50 y Peri\xF3dico Estudiantil", snacks: "Venta de Snacks y Refrescos" };
 var GASTO_BLOQ = [
   ["N\xF3mina quincenal", ["nomina", "extras"]],
   ["Comida de Julia (viernes)", ["comida", "cenas"]],
