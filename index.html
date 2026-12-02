@@ -72,7 +72,7 @@
   #panelBody { overflow-wrap: break-word; } #panelBody .pill, #panelBody .st-pill { white-space: nowrap; flex-shrink: 0; }
   .mny { display: grid; grid-template-columns: auto 1fr; gap: 1px 10px; margin-top: 6px; font-size: 12px; }
   .mny > span { color: #94a3b8; } .mny > b { text-align: right; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; color: #e2e8f0; }
-  .mny > b.ok { color: #6ee7b7; } .mny > b.due { color: #fcd34d; } .mny i { font-style: normal; font-family: Inter, system-ui, sans-serif; font-size: 10px; color: #94a3b8; margin-left: 4px; }
+  .mny > b.ok { color: #6ee7b7; } .mny > b.due { color: #fcd34d; } .mny i { display: block; font-style: normal; font-family: Inter, system-ui, sans-serif; font-size: 10px; font-weight: 500; color: #94a3b8; line-height: 1.3; }   /* v38: la nota va debajo del monto, ya no se parte a media frase */
   .logrow .t { font-family: 'JetBrains Mono', monospace; color: #64748b; font-size: 11px; }
   .k-in .x { color: #4ade80; } .k-band .x { color: #c084fc; } .k-snack .x { color: #facc15; } .k-out .x, .k-big .x { color: #f87171; }
   .k-food .x { color: #fb923c; } .k-merma .x { color: #f87171; font-style: italic; } .k-warn .x { color: #fbbf24; } .k-admin .x { color: #f472b6; } .k-lab .x { color: #67e8f9; } .k-truck .x { color: #93c5fd; } .k-people .x, .k-info .x, .k-sys .x { color: #cbd5e1; } .k-social .x { color: #a5b4fc; }
@@ -133,6 +133,8 @@
   .fb-gi { padding-left: 14px; font-size: 11px; color: #94a3b8; } .fb-gi b { font-weight: 500; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; color: #cbd5e1; }
   .fb-note { font-size: 11px; color: #94a3b8; margin-top: 6px; } .fb-note b { color: #e2e8f0; }
   #sumModal > .glass { width: min(700px, calc(100vw - 110px)) !important; }
+  /* v38: en teléfono el margen de TV (110px) dejaba el Resumen del Día en 280px y Bruto/Neto se encimaban */
+  @media (max-width: 767px) { #sumModal > .glass { width: calc(100vw - 24px) !important; padding: 16px; } }
   /* v22 Conciliación: Entradas (verde) vs. Gastos (rojo), tachado visual y verificación rápida */
   .cc { margin: 6px 0 12px; }
   .cc-grid { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 10px; }
@@ -305,7 +307,13 @@
   .fl-line { grid-template-columns: 1fr 1fr; } .fl-line > .fl-c { grid-column: 1 / -1; } .fl-line > .fl-v { text-align: left; } .fl-line.fl-g { grid-template-columns: minmax(0,1fr) auto; } .fl-line.fl-g > .fl-c { grid-column: auto; } .fl-line.fl-g > .fl-v { text-align: right; } .fl-big, .fl-big.c3 { grid-template-columns: 1fr; } .fl-big b { font-size: 22px; } .fl-big .fl-main b { font-size: 26px; }
   .fl-acts { justify-content: flex-start; } .fl-btn { font-size: 13px; padding: 8px 12px; }
   #hvList .hv-row { grid-template-columns: 54px minmax(0,1fr) 96px; } #hvList .hv-tp, #hvList .hv-ne { display: none; }
+  /* v38: Resumen del Día en teléfono: concepto arriba y Bruto | Neto en dos columnas, sin encimarse */
+  #sumBody .fl-line { grid-template-columns: minmax(0,1fr) minmax(0,1fr); } #sumBody .fl-line.fl-g { grid-template-columns: minmax(0,1fr) auto; }
 }
+/* v38: "Por cobrar" no es ingreso: se pinta en ámbar, no en verde */
+.fl-info .fl-v b.due { color: #fcd34d; }
+/* v38: los avisos del HUD no se parten en dos renglones ni se enciman en pantallas angostas */
+#hud .pill { white-space: nowrap; }
 </style>
 </head>
 <body>
@@ -314,7 +322,7 @@
 <!-- HUD superior -->
 <div id="hud" class="fixed top-2 left-2 right-2 md:right-[432px] flex flex-wrap gap-2 items-start pointer-events-none z-10">
   <div class="glass rounded-2xl px-3 md:px-4 py-2 md:py-2.5 pointer-events-auto md:min-w-[220px]">
-    <div class="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-slate-400"><span>Ciudad de México</span><span id="syncBadge" class="pill bg-emerald-500/20 text-emerald-300">● Sincronizado</span><span id="roleBadge" class="pill bg-slate-700 text-slate-300">… Conectando</span></div>
+    <div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] font-semibold uppercase tracking-wider text-slate-400"><span>Ciudad de México</span><span id="syncBadge" class="pill bg-emerald-500/20 text-emerald-300">● Sincronizado</span><span id="roleBadge" class="pill bg-slate-700 text-slate-300">… Conectando</span></div>
     <div id="clock" class="font-mono text-lg md:text-3xl font-bold leading-tight text-white">--:--:--</div>
     <div id="date" class="text-xs text-slate-300">—</div>
   </div>
@@ -6653,9 +6661,10 @@ var tab = "log";
 var lastLogKey = "";
 var logFilter = "all";
 var panelShown = "";
-var LOG_FIN = /* @__PURE__ */ new Set(["in", "band", "snack", "out", "big", "food", "merma", "admin"]);
-var LOG_SOC = /* @__PURE__ */ new Set(["social", "people", "lab", "truck"]);
-var logPass = (k) => logFilter === "all" || (logFilter === "fin" ? LOG_FIN.has(k) : LOG_SOC.has(k));
+var LOG_FIN = /* @__PURE__ */ new Set(["in", "band", "snack", "out", "big", "merma", "admin"]);
+var LOG_SOC = /* @__PURE__ */ new Set(["social", "people", "lab", "truck", "food"]);
+var hasAmt = (l) => typeof l.amt === "number" && l.amt !== 0;
+var logPass = (l) => logFilter === "all" || (logFilter === "fin" ? hasAmt(l) || LOG_FIN.has(l.k) : !hasAmt(l) && LOG_SOC.has(l.k));
 function renderPanel(force = false) {
   const body = $("#panelBody");
   if (!S) {
@@ -6672,7 +6681,7 @@ function renderPanel(force = false) {
     let lastDay = "";
     const canDel = role === "host";
     const rows = [];
-    for (let i = S.log.length - 1; i >= 0 && rows.length < 250; i--) if (logPass(S.log[i].k) && !/^Proyecto sin costo/.test(S.log[i].txt || "")) rows.push([S.log[i], i]);
+    for (let i = S.log.length - 1; i >= 0 && rows.length < 250; i--) if (logPass(S.log[i]) && !/^Proyecto sin costo/.test(S.log[i].txt || "")) rows.push([S.log[i], i]);
     if (!rows.length) html2 = '<div class="text-xs text-slate-500 p-3">Sin movimientos con este filtro todav\xEDa.</div>';
     for (const [l, i] of rows) {
       const t = cdmx(l.m * MIN);
@@ -6819,6 +6828,7 @@ function projHTML() {
   h += `<div class="ped-h">En producci\xF3n <span>${prod.length}</span></div>`;
   h += prod.length ? prod.map(card).join("") : '<div class="ped-empty">Sin pedidos en producci\xF3n.</div>';
   h += `<div class="ped-h">Entregados y liquidados <span>${hist.length}</span></div>`;
+  if (hist.length >= 40) h += '<div class="ped-empty">Se muestran las 40 entregas m\xE1s recientes. Todas las ventas cobradas siguen en el Historial de Ventas (bot\xF3n Ventas).</div>';
   if (!hist.length) h += '<div class="ped-empty">Todav\xEDa no hay entregas registradas.</div>';
   for (const e of hist) {
     const pagoTxt = e.contrato ? `Contrato mensual ${fmtMXN(e.total || 0)} MXN \xB7 ${(e.paid || 0) > 0 ? "cobrado el d\xEDa 10" : "se cobra el d\xEDa 10"}` : e.pago === "contado" ? `Pagado al contado ${fmtMXN(Math.max(0, money((e.paid || 0) - (e.liq || 0))))} MXN${e.liq > 0 ? ` \xB7 saldo cobrado al entregar ${fmtMXN(e.liq)} MXN` : ""}` : `Valor ${fmtMXN(e.total || 0)} MXN${e.envio > 0 ? ` (incluye env\xEDo ${fmtMXN(e.envio)})` : ""} \xB7 Anticipo ${fmtMXN(Math.max(0, money((e.paid || 0) - (e.liq || 0))))} \xB7 Cobro final ${fmtMXN(e.liq || 0)} MXN`;
@@ -6950,7 +6960,8 @@ function finBlocksHTML(p, { extra = "" } = {}) {
   for (const [name, cats] of GASTO_BLOQ) {
     cats.forEach((c) => known.add(c));
     const tot = money(cats.reduce((x, c) => x + (egr[c] || 0), 0));
-    const det = cats.length > 1 ? cats.filter((c) => egr[c]).map((c) => `${esc(EGR_CATS[c] || c)} ${fmtMXN(egr[c])}`).join(" \xB7 ") : "";
+    const nz = cats.filter((c) => egr[c]);
+    const det = nz.length > 1 || nz.length === 1 && nz[0] !== cats[0] ? nz.map((c) => `${esc(EGR_CATS[c] || c)} ${fmtMXN(egr[c])}`).join(" \xB7 ") : "";
     h += `<div class="fl-line fl-g${tot ? " fl-out" : ""}"><span class="fl-c">${name}${det ? `<small>${det}</small>` : ""}</span><span class="fl-v"><b>${tot ? "\u2212" : ""}${fmtMXN(tot)}</b></span></div>`;
   }
   for (const [c, v] of Object.entries(egr)) if (!known.has(c) && v) h += `<div class="fl-line fl-g fl-out"><span class="fl-c">${esc(EGR_CATS[c] || c)}</span><span class="fl-v"><b>\u2212${fmtMXN(v)}</b></span></div>`;
@@ -6975,7 +6986,7 @@ function finContentHTML() {
   const per = finPeriod();
   const p = per.p;
   let extra = `<div class="fl-line fl-g"><span class="fl-c">Dinero en caja ahora</span><span class="fl-v"><b>${fmtMXN(S.cash)} MXN</b></span></div>
-    <div class="fl-line fl-g fl-in"><span class="fl-c">Por cobrar (saldos 50% de proyectos)</span><span class="fl-v"><b>${fmtMXN(porCobrar(S))} MXN</b></span></div>`;
+    <div class="fl-line fl-g fl-info"><span class="fl-c">Por cobrar (saldos 50% de pedidos)<small>Todav\xEDa no entra a la caja ni cuenta como ingreso: se cobra al entregar cada pedido.</small></span><span class="fl-v"><b class="due">${fmtMXN(porCobrar(S))} MXN</b></span></div>`;
   let h = finBlocksHTML(p, { extra });
   h += '<div class="fl-blk"><div class="fl-h"><span>Bloque 4</span>Informaci\xF3n adicional</div>';
   if (per.mat) {
@@ -7219,7 +7230,8 @@ function renderHDSel() {
   }
   sel.innerHTML = keys.map((k) => {
     const x = hdIdxData[k] || {};
-    return `<option value="${esc(k)}" ${k === hdSel ? "selected" : ""}>${esc(fechaLarga(k))} \xB7 neta ${fmtMXN(x.neta || 0)}</option>`;
+    const f = x.neta || 0;
+    return `<option value="${esc(k)}" ${k === hdSel ? "selected" : ""}>${esc(fechaLarga(k))} \xB7 ventas \u2212 gastos ${f < 0 ? "\u2212" : ""}${fmtMXN(Math.abs(f))}</option>`;
   }).join("");
   $("#hdCount").textContent = `${fmtNum(keys.length)} ${keys.length === 1 ? "d\xEDa guardado" : "d\xEDas guardados"} \xB7 no se borran al limpiar la bit\xE1cora`;
 }
@@ -7251,10 +7263,11 @@ function renderHDDay() {
   const sv = money(vl.reduce((a, x) => a + x.amt, 0)), sg = money(gl.reduce((a, x) => a + x.amt, 0));
   const ti = typeof d.totalIng === "number" ? d.totalIng : sv, te = typeof d.totalEgr === "number" ? d.totalEgr : sg;
   const neta = money(ti - te);
+  const nr = typeof d.netaReal === "number" ? d.netaReal : null;
   const dif = Math.abs(ti - sv) > 0.5 || Math.abs(te - sg) > 0.5;
   const at = typeof d.at === "number" ? cdmx(d.at * MIN) : null;
-  head.innerHTML = `<div class="hv-kpis"><div><span>Ventas cobradas (${fmtNum(vl.length)})</span><b class="g">${fmtMXN(ti)} MXN</b></div><div><span>Gastos (${fmtNum(gl.length)})</span><b class="r">${fmtMXN(te)} MXN</b></div><div><span>Ganancia neta del d\xEDa</span><b class="${neta >= 0 ? "n" : "r"}">${neta >= 0 ? "" : "\u2212"}${fmtMXN(Math.abs(neta))} MXN</b></div><div><span>Caja ${typeof d.cash0 === "number" ? "inicio \u2192 cierre" : "al cierre"}</span><b>${typeof d.cash0 === "number" ? fmtMXN(d.cash0) + " \u2192 " : ""}${fmtMXN(d.cash || 0)}</b></div></div>
-    <div class="hv-note">${esc(fechaLarga(d.fecha || hdSel))}${at ? ` \xB7 cierre ${hhmm(at.mod)}` : ""} \xB7 ${fmtNum(d.clientes || 0)} clientes en mostrador${typeof d.netaReal === "number" ? ` \xB7 Neta Real (descontando material usado): ${d.netaReal < 0 ? "\u2212" : ""}${fmtMXN(Math.abs(d.netaReal))} MXN` : ""}.
+  head.innerHTML = `<div class="hv-kpis"><div><span>Ventas cobradas (${fmtNum(vl.length)})</span><b class="g">${fmtMXN(ti)} MXN</b></div><div><span>Gastos (${fmtNum(gl.length)})</span><b class="r">${fmtMXN(te)} MXN</b></div>${nr !== null ? `<div><span>Ganancia Neta del d\xEDa</span><b class="${nr >= 0 ? "n" : "r"}">${nr >= 0 ? "" : "\u2212"}${fmtMXN(Math.abs(nr))} MXN</b></div>` : `<div><span>Ventas \u2212 gastos del d\xEDa</span><b class="${neta >= 0 ? "n" : "r"}">${neta >= 0 ? "" : "\u2212"}${fmtMXN(Math.abs(neta))} MXN</b></div>`}<div><span>Caja ${typeof d.cash0 === "number" ? "inicio \u2192 cierre" : "al cierre"}</span><b>${typeof d.cash0 === "number" ? fmtMXN(d.cash0) + " \u2192 " : ""}${fmtMXN(d.cash || 0)}</b></div></div>
+    <div class="hv-note">${esc(fechaLarga(d.fecha || hdSel))}${at ? ` \xB7 cierre ${hhmm(at.mod)}` : ""} \xB7 ${fmtNum(d.clientes || 0)} clientes en mostrador${nr !== null ? ` \xB7 Flujo de caja (ventas \u2212 gastos pagados, incluidas compras de bodega): ${neta < 0 ? "\u2212" : ""}${fmtMXN(Math.abs(neta))} MXN. La Ganancia Neta descuenta el material usado en lugar de las compras, igual que en Finanzas` : ""}.
     ${dif ? " Los totales son los oficiales del Resumen del D\xEDa; incluyen ajustes del Host que no aparecen como rengl\xF3n." : ""}${d.parcial ? " D\xEDa recuperado de la bit\xE1cora al estrenar esta funci\xF3n: algunos renglones ya se hab\xEDan limpiado, los totales s\xED son exactos." : ""}</div>`;
   v.innerHTML = hdList(d.ventas, 1);
   g.innerHTML = hdList(d.gastos, -1);
