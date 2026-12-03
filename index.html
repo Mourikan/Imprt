@@ -3824,7 +3824,7 @@ function production(s, t, rng, lunch) {
     const job = m.jobId ? s.jobs.find((j) => j.id === m.jobId) : null;
     if (!job) {
       m.status = mid === "m3" && m.busyUntil > s.minute ? "work" : "idle";
-      m.op = m.status === "work" ? cajera(s) || "natasha" : null;
+      m.op = m.status === "work" ? cajera(s) : null;
       continue;
     }
     const st = job.steps[job.si];
@@ -5715,14 +5715,15 @@ function createScene(container) {
         M.anim.slide.position.x = working ? f + ph * 0.5 % 1 * len : f;
       }
       if (M.anim.press) M.anim.press.position.y = working ? 1.39 - Math.abs(Math.sin(ph * 2)) * 0.25 : 1.39;
-      M.el.dataset.st = st;
+      if (M.el.dataset.st !== st) M.el.dataset.st = st;
       const job = ms.jobId ? jobsById.get(ms.jobId) : null;
       const st0 = job && job.steps[job.si];
       const def = MACHINES.find((m) => m.id === id);
       const pcTxt = def && def.binary ? st === "work" ? " Ocupado" : " Desocupado" : st === "nomat" ? " sin insumo" : st === "maint" ? " mantenimiento" : "";
       if (M.pc.textContent !== pcTxt) M.pc.textContent = pcTxt;
-      M.el.title = `${MACHINES.find((m) => m.id === id).name}${job ? `
+      const ttl = `${def ? def.name : id}${job ? `
 ${job.product} de ${job.client}` : ""}`;
+      if (M.el.title !== ttl) M.el.title = ttl;
     }
     printers.forEach((pr, i) => {
       const w = state.lab.printers[i];
@@ -5794,8 +5795,13 @@ ${job.product} de ${job.client}` : ""}`;
         key = e.present ? "calle" : "away";
         hide = true;
       } else if (target === null) {
-        key = P2.locKey || "cel";
-        target = P2.g.position.clone().setY(0);
+        if (!P2.vis || snapNext || !P2.locKey) {
+          key = "cel@home";
+          target = spotFor(id, { loc: P2.def.home }, P2) || SPOTS.patrol;
+        } else {
+          key = P2.locKey;
+          target = P2.g.position.clone().setY(0);
+        }
       } else key = `${e.loc}|${e.actSpot || ""}`;
       if (hide) {
         if (P2.vis && key !== P2.locKey) {
@@ -6113,8 +6119,15 @@ function simNowMs(s = S, now = Date.now()) {
 var isSynced = () => !S || S.clock.real;
 function hudMs(now = Date.now()) {
   const ms = simNowMs(S, now);
-  if (!S || role === "host" || hostAlive()) return ms;
-  return Math.min(ms, (S.minute + 1) * MIN - 1);
+  if (!S || role === "host") return ms;
+  if (!hostAlive()) return Math.min(ms, (S.minute + 1) * MIN - 1);
+  return viewMs(now);
+}
+function viewMs(now = Date.now()) {
+  const ms = simNowMs(S, now);
+  if (!S) return ms;
+  const lo = S.minute * MIN, hi = (S.minute + 1) * MIN - 1;
+  return role === "host" ? Math.min(ms, hi) : Math.max(lo, Math.min(ms, hi));
 }
 function genesisMs() {
   const [y, m, d] = CONFIG.GENESIS.split("-").map(Number);
@@ -6364,6 +6377,7 @@ function verifyHost() {
     pub.relojAt = 0;
     cloud.hostPresence(myId, myClaim).catch(() => {
     });
+    if (!catching) publish(true);
   }).catch(() => {
     pub.checking = false;
   });
@@ -6550,6 +6564,7 @@ function frame(ts) {
   const now = Date.now();
   hostStep(now);
   const draw = ts - lastRender >= 32;
+  if (lastFrame && ts - lastFrame > 1500) scene.snap();
   const dt = Math.min(0.1, (ts - lastFrame) / 1e3);
   if (draw) {
     lastFrame = ts;
@@ -6557,8 +6572,7 @@ function frame(ts) {
     showOverlays();
   }
   if (draw && S) {
-    const simMs = simNowMs(S, now);
-    const displayMs = Math.min(simMs, (S.minute + 1) * MIN - 1);
+    const displayMs = viewMs(now);
     const rate = S.clock.real ? 1 : S.clock.rate;
     if (jobsCache.src !== S.jobs || jobsCache.n !== S.jobs.length) jobsCache = { src: S.jobs, n: S.jobs.length, map: new Map(S.jobs.map((j) => [j.id, j])) };
     const jobsById = jobsCache.map;
@@ -6718,11 +6732,13 @@ function renderPanel(force = false) {
         html2 += `<div class="daysep">${DOW[t.dow]} ${t.day} de ${MES[t.mo - 1]}</div>`;
       }
       const amt = typeof l.amt === "number" && l.amt !== 0 ? `<span class="a ${l.amt > 0 ? "up" : "dn"}">${l.amt > 0 ? "+" : "\u2212"}${fmtMXN(Math.abs(l.amt))}</span>` : '<span class="a"></span>';
-      const rm = canDel ? `<button class="rm" data-del="${i}" data-m="${l.m}" title="Borrar este registro" aria-label="Borrar registro">${ICON.trash}</button>` : "";
+      const rm = canDel ? `<button class="rm" data-del="${i}" data-m="${l.m}" data-h="${hstr(l.txt)}" title="Borrar este registro" aria-label="Borrar registro">${ICON.trash}</button>` : "";
       html2 += `<div class="logrow k-${l.k}${mcls(l.amt)}${ccls(l)}${canDel ? " del" : ""}"><span class="t">[${hhmm(t.mod)}]</span><span class="x">${esc(txtPub(l.txt))}</span>${amt}${rm}</div>`;
     }
+    const sc = body.scrollTop;
     body.innerHTML = html2;
     panelShown = "log:";
+    body.scrollTop = sc;
     return;
   }
   const scrollTop = body.scrollTop;
@@ -6946,7 +6962,7 @@ function finLogHTML() {
       lastDay = t.dayKey;
       h += `<div class="daysep">${DOW[t.dow]} ${t.day} de ${MES[t.mo - 1]}</div>`;
     }
-    const rm = canDel ? `<button class="rm" data-del="${i}" data-m="${l.m}" title="Borrar y revertir en caja" aria-label="Borrar y revertir">${ICON.trash}</button>` : "";
+    const rm = canDel ? `<button class="rm" data-del="${i}" data-m="${l.m}" data-h="${hstr(l.txt)}" title="Borrar y revertir en caja" aria-label="Borrar y revertir">${ICON.trash}</button>` : "";
     if (l.amt > 0) inn += l.amt;
     else out -= l.amt;
     h += `<div class="logrow${mcls(l.amt)}${canDel ? " del" : ""}"><span class="t">[${hhmm(t.mod)}]</span><span class="x">${esc(txtPub(l.txt))}</span><span class="a">${l.amt > 0 ? "+" : "\u2212"}${fmtMXN(Math.abs(l.amt))}</span>${rm}</div>`;
@@ -7063,6 +7079,12 @@ function closeFin() {
 }
 var tachVer = 0;
 var TACH = () => V2.tachados || {};
+var hstr = (t) => {
+  let h = 0;
+  t = String(t || "");
+  for (let i = 0; i < t.length; i++) h = Math.imul(h, 31) + t.charCodeAt(i) | 0;
+  return (h >>> 0).toString(36);
+};
 function rerenderTach() {
   tachVer++;
   finKey = "";
@@ -7736,12 +7758,16 @@ function wireUI() {
   const delLog = (e) => {
     const b = e.target.closest("[data-del]");
     if (!b || role !== "host" || !S) return;
-    const i = +b.dataset.del;
-    if (!S.log[i] || String(S.log[i].m) !== b.dataset.m) {
-      lastLogKey = "";
-      renderPanel(true);
-      renderFin(true);
-      return;
+    let i = +b.dataset.del;
+    if (!S.log[i] || String(S.log[i].m) !== b.dataset.m || b.dataset.h && b.dataset.h !== hstr(S.log[i].txt)) {
+      i = S.log.findIndex((l) => String(l.m) === b.dataset.m && hstr(l.txt) === b.dataset.h);
+      if (i < 0) {
+        lastLogKey = "";
+        renderPanel(true);
+        renderFin(true);
+        toast("Ese registro ya cambi\xF3 de lugar; vuelve a intentarlo");
+        return;
+      }
     }
     const r2 = adminDeleteLog(S, i);
     commit(true);
