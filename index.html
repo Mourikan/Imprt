@@ -1819,6 +1819,7 @@ var LLAVES = ["natasha", "cono", "marino", "buster", "wachavato"];
 var SALIDA_TARDE = ["cono", "timo", "gael", "hector", "natasha"];
 var MEDIO_TURNO = ["buster", "marino"];
 var MEDIO_TURNO_TOPE = 13 * 60;
+var limiteSalida = (id) => SALIDA_TARDE.includes(id) ? 16 * 60 : MEDIO_TURNO.includes(id) ? MEDIO_TURNO_TOPE : CIERRA;
 function createState({ genesisMs: genesisMs2, seed }) {
   const g = cdmx(genesisMs2);
   const startMs = cdmxToMs(g.y, g.mo, g.day, 0, 0);
@@ -2391,6 +2392,7 @@ function ensureState(s) {
   if (!Array.isArray(s.pickups)) s.pickups = [];
   if (!s.flags) s.flags = {};
   quitarHorasExtra(s);
+  repararSalidas(s);
   if (!s.orders || typeof s.orders !== "object") s.orders = {};
   if (!s.flags.v20at) {
     s.flags.v20at = s.minute;
@@ -2438,6 +2440,16 @@ function ensureState(s) {
     cuadrarPedidos(s);
   }
   return s;
+}
+function repararSalidas(s) {
+  const d = s.day;
+  if (!d || !d.plan) return;
+  for (const [id, p] of Object.entries(d.plan)) {
+    if (!p || !EMP[id]) continue;
+    const lim = limiteSalida(id);
+    if (!(typeof p.dep === "number" && isFinite(p.dep)) || p.dep > lim) p.dep = lim;
+    if (typeof p.dep0 === "number" && p.dep0 > lim) p.dep0 = lim;
+  }
 }
 var OT_EMP = ["extra", "otStart", "otWeekKey", "otWeekHrs", "otQ", "otHrsQ", "primasQ"];
 var OT_DAY = ["velada", "veladaCrew", "veladaProg", "veladaSel", "overtime", "marinoExtra", "carga", "rest"];
@@ -3048,7 +3060,8 @@ function startDay(s, t, rng) {
     for (const e of EMPLOYEES) {
       if (rest.includes(e.id)) continue;
       const arr = e.id === "buster" ? e.shift[0] + rng.int(4, 35) : e.shift[0] + (e.id === "wachavato" || e.id === "julia" ? duo : j());
-      const dep = SALIDA_TARDE.includes(e.id) ? rng.int(15 * 60, 16 * 60) : MEDIO_TURNO.includes(e.id) ? e.shift[1] + Math.abs(j()) : e.shift[1] + (SALIDA_CONJUNTA.includes(e.id) ? salida : j());
+      const dep1 = SALIDA_TARDE.includes(e.id) ? rng.int(15 * 60, 16 * 60) : MEDIO_TURNO.includes(e.id) ? e.shift[1] + Math.abs(j()) : e.shift[1] + (SALIDA_CONJUNTA.includes(e.id) ? salida : j());
+      const dep = SALIDA_TARDE.includes(e.id) || MEDIO_TURNO.includes(e.id) ? Math.min(dep1, limiteSalida(e.id)) : CIERRA;
       d.plan[e.id] = { arr, dep, dep0: dep };
       if (e.id === "buster") d.breakfast.buster = arr + rng.int(3, 12);
       else if (e.shift[0] < 11 * 60 && rng.chance(0.85)) d.breakfast[e.id] = clamp(Math.max(arr + rng.int(5, 40), 9 * 60 + 35) + rng.int(0, 50), 9 * 60 + 35, 11 * 60 + 15);
@@ -3388,8 +3401,18 @@ function tick(s, fx2) {
   for (const id of Object.keys(d.plan)) {
     const p = d.plan[id];
     const e = s.emps[id];
-    if (!e.present && e.leftAt === null && mod >= p.arr && mod < p.dep) arrivals.push(id);
+    if (!e || !p) continue;
+    if (!e.present && e.leftAt === null && mod >= p.arr && mod < p.dep && mod < limiteSalida(id)) arrivals.push(id);
     else if (e.present && mod >= (d.kind === "normal" && MEDIO_TURNO.includes(id) ? Math.min(p.dep, MEDIO_TURNO_TOPE) : p.dep) && e.tripUntil <= s.minute && e.act !== "calle") exits.push(id);
+  }
+  for (const [id, e] of Object.entries(s.emps)) {
+    if (!e || !e.present || exits.includes(id)) continue;
+    if (d.kind === "normal" && mod < limiteSalida(id)) continue;
+    if (e.tripUntil > s.minute) {
+      e.tripUntil = 0;
+      e.tripWhy = "";
+    }
+    exits.push(id);
   }
   if (arrivals.length) arriveGroup(s, arrivals, t, rng);
   if (exits.length) {
@@ -6088,6 +6111,11 @@ function simNowMs(s = S, now = Date.now()) {
   return c.anchorSim + (now - c.anchorReal) * c.rate;
 }
 var isSynced = () => !S || S.clock.real;
+function hudMs(now = Date.now()) {
+  const ms = simNowMs(S, now);
+  if (!S || role === "host" || hostAlive()) return ms;
+  return Math.min(ms, (S.minute + 1) * MIN - 1);
+}
 function genesisMs() {
   const [y, m, d] = CONFIG.GENESIS.split("-").map(Number);
   return cdmxToMs(y, m, d, 0, 0);
@@ -6539,7 +6567,7 @@ function frame(ts) {
   if (draw) scene.render();
   if (ts - uiTick > 250) {
     uiTick = ts;
-    renderHUD(simNowMs(S, now));
+    renderHUD(hudMs(now));
   }
   if (ts - panelTick > 1e3) {
     panelTick = ts;
