@@ -697,6 +697,9 @@ function cdmxToMs(y, mo, day, h = 0, mi = 0) {
   ms = guess - tzOffset(ms);
   return ms;
 }
+var esFestivo = (t) => t.mo === 12 && t.day === 25 || t.mo === 1 && t.day === 1;
+var FESTIVO_TXT = (t) => t.mo === 12 ? "Navidad" : "A\xF1o Nuevo";
+var diaCerrado = (t) => t.dow === 0 || esFestivo(t);
 var DOW = ["Domingo", "Lunes", "Martes", "Mi\xE9rcoles", "Jueves", "Viernes", "S\xE1bado"];
 var MES = [
   "enero",
@@ -2275,7 +2278,7 @@ function requestRestock(s, id, rng) {
   const timo = s.emps.timo;
   let eta, by;
   const nivel = s.inv[id] <= 0 ? "Se acab\xF3" : "Lleg\xF3 al 20%";
-  if (TIMO_FETCH.includes(id) && timo.present && t.mod >= APERTURA && t.mod < CIERRA - 30 && t.mod + 100 <= timoSale(s) && t.dow !== 0) {
+  if (TIMO_FETCH.includes(id) && timo.present && t.mod >= APERTURA && t.mod < CIERRA - 30 && t.mod + 100 <= timoSale(s) && !diaCerrado(t)) {
     by = "timo";
     if (timo.tripUntil > s.minute) {
       eta = timo.tripUntil;
@@ -2291,13 +2294,13 @@ function requestRestock(s, id, rng) {
     }
   } else {
     by = "proveedor";
-    const businessDay = t.dow >= 1 && t.dow <= 6;
+    const businessDay = !diaCerrado(t);
     if (businessDay && t.mod >= ABRE - 60 && t.mod < CIERRA - 150) eta = s.minute + rng.int(90, 240);
     else {
       let add = 1;
       let nt = cdmx(cdmxToMs(t.y, t.mo, t.day + add, 12, 0));
-      if (nt.dow === 0) {
-        add = 2;
+      while (diaCerrado(nt) && add < 4) {
+        add++;
         nt = cdmx(cdmxToMs(t.y, t.mo, t.day + add, 12, 0));
       }
       eta = Math.floor(cdmxToMs(nt.y, nt.mo, nt.day, 10, 0) / MIN) + rng.int(0, 180);
@@ -2373,9 +2376,9 @@ var MERMA_TXT = {
 var mermaTxt = (mid, x, q, id) => MERMA_TXT[mid] ? MERMA_TXT[mid](x, q, id) : `se echaron a perder ${x} en ${MACH[mid] && MACH[mid].name || "el taller"}`;
 function nextBizStart(minute) {
   const t = cdmx(minute * MIN);
-  for (let k = 1; k <= 3; k++) {
+  for (let k = 1; k <= 4; k++) {
     const n = cdmx(cdmxToMs(t.y, t.mo, t.day + k, 12));
-    if (n.dow !== 0) return Math.floor(cdmxToMs(n.y, n.mo, n.day, 0, 0) / MIN) + ABRE;
+    if (!diaCerrado(n)) return Math.floor(cdmxToMs(n.y, n.mo, n.day, 0, 0) / MIN) + ABRE;
   }
   return minute;
 }
@@ -2439,6 +2442,7 @@ function ensureState(s) {
     adoptarSueltos(s);
     cuadrarPedidos(s);
   }
+  cerrarFestivo(s);
   return s;
 }
 function repararSalidas(s) {
@@ -2450,6 +2454,31 @@ function repararSalidas(s) {
     if (!(typeof p.dep === "number" && isFinite(p.dep)) || p.dep > lim) p.dep = lim;
     if (typeof p.dep0 === "number" && p.dep0 > lim) p.dep0 = lim;
   }
+}
+function cerrarFestivo(s) {
+  const d = s.day;
+  if (!d || typeof s.minute !== "number") return;
+  const t = cdmx(s.minute * MIN);
+  if (d.key !== t.dayKey || !esFestivo(t)) return;
+  d.festivo = true;
+  if (d.kind === "closed") return;
+  for (const [id, e] of Object.entries(s.emps || {})) if (e && e.present) {
+    endAct(s, id);
+    e.present = false;
+    e.leftAt = t.mod;
+    e.loc = "away";
+    e.act = null;
+    e.task = "Fuera del local";
+    e.icon = "\u{1F3E0}";
+    e.until = 0;
+    e.working = false;
+    e.tripUntil = 0;
+  }
+  for (const m of Object.values(s.machines || {})) m.op = null;
+  d.kind = "closed";
+  d.plan = {};
+  d.cover = false;
+  log(s, "D\xEDa festivo - La imprenta permanece cerrada", null, "sys");
 }
 var OT_EMP = ["extra", "otStart", "otWeekKey", "otWeekHrs", "otQ", "otHrsQ", "primasQ"];
 var OT_DAY = ["velada", "veladaCrew", "veladaProg", "veladaSel", "overtime", "marinoExtra", "carga", "rest"];
@@ -2740,13 +2769,10 @@ function newJob(s, o) {
 var shortProd = (p) => p.replace(/^\d[\d,]* (millares? de |m² de |blocks de )?/, "");
 function pactarEntrega(now, raw, rng) {
   let t = cdmx(raw * MIN);
-  if (t.dow === 0) t = cdmx(cdmxToMs(t.y, t.mo, t.day + 1, 12, 0));
+  while (diaCerrado(t)) t = cdmx(cdmxToMs(t.y, t.mo, t.day + 1, 12, 0));
   const slot = rng.int(20, 33) * 30;
   let due = Math.floor(cdmxToMs(t.y, t.mo, t.day, 0, 0) / MIN) + slot;
-  while (due < now + 180) {
-    const n = cdmx((due + 1440) * MIN);
-    due += n.dow === 0 ? 2880 : 1440;
-  }
+  while (due < now + 180 || diaCerrado(cdmx(due * MIN))) due += 1440;
   return due;
 }
 function tagLog(s, oid) {
@@ -3028,7 +3054,7 @@ function startDay(s, t, rng) {
   s.bath = { occ: null, until: 0 };
   s.xbox = { players: [], game: "", until: 0 };
   s.cots = Array(COTS).fill(null);
-  const kind = t.dow >= 1 && t.dow <= 6 ? "normal" : "closed";
+  const kind = diaCerrado(t) ? "closed" : "normal";
   const d = s.day = {
     key: t.dayKey,
     dow: t.dow,
@@ -3049,6 +3075,7 @@ function startDay(s, t, rng) {
     dead: [],
     unlocked: false
   };
+  if (esFestivo(t)) d.festivo = true;
   const rest = [];
   const j = () => {
     const v = rng.int(-JITTER, JITTER);
@@ -6692,6 +6719,12 @@ function renderHUD(ms) {
     }
   } else if (d.kind === "normal" && t.mod < 7 * 60) sub = "Planta 6:00 AM \xB7 mostrador 7:00 AM";
   else if (t.dow === 0 || t.dow === 6 && t.mod >= 17 * 60) sub = "Abre el lunes 6:00 AM (mostrador 7:00)";
+  if (esFestivo(t) && (d.festivo || d.kind === "closed") && !present && !outside) {
+    st = "Cerrado - D\xEDa Festivo";
+    const n = cdmx(cdmxToMs(t.y, t.mo, t.day + 1, 12));
+    const n2 = diaCerrado(n) ? cdmx(cdmxToMs(t.y, t.mo, t.day + 2, 12)) : n;
+    sub = `${FESTIVO_TXT(t)} \xB7 luces apagadas \xB7 abre el ${DOW[n2.dow].toLowerCase()} 6:00 AM`;
+  }
   $("#shopState").textContent = st;
   $("#shopSub").textContent = sub;
   if (admin) {
